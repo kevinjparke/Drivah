@@ -2,60 +2,58 @@
 //  ContentView.swift
 //  Drivah
 //
-//  Created by Kevin Parke on 04/04/2026.
-//
 
 import SwiftUI
-import SwiftData
 
+// ContentView is the root of the view hierarchy — think of it as your top-level
+// App component in React. Its only job is to render the tab bar.
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+
+    // @State is the simplest form of local state in SwiftUI — equivalent to useState.
+    // It's owned by this view and triggers a re-render when it changes.
+    // We store which tab is selected so we can control it programmatically if needed.
+    @State private var selectedTab: Tab = .home
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
+        // TabView is UIKit's UITabBarController wrapped for SwiftUI.
+        // The `selection` binding keeps selectedTab in sync with what the user taps.
+        // A binding (the $ prefix) is a two-way connection to state — like a controlled
+        // input in React where value={x} onChange={setX} are combined into one prop.
+        TabView(selection: $selectedTab) {
+            HomeView()
+                .tabItem {
+                    Label("Home", systemImage: "house.fill")
                 }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
+                .tag(Tab.home)
 
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
+            StudyView()
+                .tabItem {
+                    Label("Study", systemImage: "rectangle.stack.fill")
+                }
+                .tag(Tab.study)
 
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
-            }
+            QuizView()
+                .tabItem {
+                    Label("Quiz", systemImage: "checkmark.circle.fill")
+                }
+                .tag(Tab.quiz)
+
+            ProgressView()
+                .tabItem {
+                    Label("Progress", systemImage: "chart.bar.fill")
+                }
+                .tag(Tab.progress)
         }
     }
 }
 
+// An enum with a raw String value is a clean way to identify tabs.
+// Using an enum instead of Int tags means the compiler catches typos —
+// there's no equivalent of this safety in a JavaScript switch statement.
+enum Tab: String {
+    case home, study, quiz, progress
+}
+
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }

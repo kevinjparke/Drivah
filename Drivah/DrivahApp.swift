@@ -2,8 +2,6 @@
 //  DrivahApp.swift
 //  Drivah
 //
-//  Created by Kevin Parke on 04/04/2026.
-//
 
 import SwiftUI
 import SwiftData
@@ -28,6 +26,12 @@ struct DrivahApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                // .onAppear is like useEffect(() => {}, []) — runs once when the view mounts.
+                // We reach into the container's mainContext to run the seeder.
+                // mainContext is the main-thread ModelContext — safe to use for UI-driven reads/writes.
+                .onAppear {
+                    DataSeeder.seedIfNeeded(context: sharedModelContainer.mainContext)
+                }
         }
         .modelContainer(sharedModelContainer)
     }
