@@ -145,6 +145,69 @@ extension RoadSign {
             imageName: "sign_do_not_pass",
             tip: "Often paired with a solid yellow centre line on the road."
         ),
+        RoadSign(
+            name: "Work Zone Speed",
+            description: "Slow down to the posted speed when entering a construction or work zone.",
+            category: .regulatory,
+            imageName: "sign_work_zone_speed",
+            tip: "Fines are doubled in work zones. Slow down even if workers aren't visibly present."
+        ),
+        RoadSign(
+            name: "Passing Permitted",
+            description: "You may pass other vehicles when it is safe to do so.",
+            category: .regulatory,
+            imageName: "sign_passing_permitted",
+            tip: "Always check oncoming traffic and signal before passing — the sign permits it but doesn't make it safe."
+        ),
+        RoadSign(
+            name: "U-Turn Permitted",
+            description: "U-turns are allowed at this location.",
+            category: .regulatory,
+            imageName: "sign_u_turn_permitted",
+            tip: "Even where permitted, only make a U-turn when it is safe and you have a clear view in both directions."
+        ),
+        RoadSign(
+            name: "Heavy Trucks — Use This Road",
+            description: "Heavy trucks must use this designated route.",
+            category: .regulatory,
+            imageName: "sign_heavy_trucks",
+            tip: "Used to direct commercial traffic away from residential streets or weight-restricted roads."
+        ),
+        RoadSign(
+            name: "No Heavy Trucks",
+            description: "Heavy trucks are prohibited on this road.",
+            category: .regulatory,
+            imageName: "sign_no_heavy_trucks",
+            tip: "Common on roads with weight or clearance restrictions such as older bridges."
+        ),
+        RoadSign(
+            name: "Dangerous Goods Route",
+            description: "Vehicles carrying dangerous goods must use this route.",
+            category: .regulatory,
+            imageName: "sign_dangerous_goods",
+            tip: "These routes are designated to keep hazardous materials away from populated areas."
+        ),
+        RoadSign(
+            name: "No Dangerous Goods",
+            description: "Vehicles carrying dangerous goods are prohibited from this road.",
+            category: .regulatory,
+            imageName: "sign_no_dangerous_goods",
+            tip: "Common near tunnels, bridges, and densely populated urban areas."
+        ),
+        RoadSign(
+            name: "Truck Inspection Station",
+            description: "Commercial vehicles must pull in for inspection ahead.",
+            category: .regulatory,
+            imageName: "sign_truck_inspection",
+            tip: "Passenger vehicles are not required to stop at inspection stations."
+        ),
+        RoadSign(
+            name: "Weight Limit",
+            description: "The maximum weight allowed on this road or bridge is shown in tonnes.",
+            category: .regulatory,
+            imageName: "sign_weight_limit",
+            tip: "Exceeding the weight limit can damage road surfaces and bridges, and carries significant fines."
+        ),
     ]
 
     // MARK: Warning
@@ -269,6 +332,167 @@ extension RoadSign {
             imageName: "sign_traffic_signal",
             tip: "Common where signals are unexpected, such as on rural roads entering towns."
         ),
+        RoadSign(
+            name: "Obstruction Ahead",
+            description: "An obstruction is in the road ahead. You may pass on either side.",
+            category: .warning,
+            imageName: "sign_obstruction",
+            tip: "Usually a median nose or traffic island. Look for arrow boards indicating which side to pass."
+        ),
+        RoadSign(
+            name: "Photo Enforced",
+            description: "This area is monitored by a speed or red-light camera.",
+            category: .warning,
+            imageName: "sign_photo_enforced",
+            tip: "Photo enforcement tickets are mailed to the registered vehicle owner. Slow down."
+        ),
+        RoadSign(
+            name: "Speed Photo Enforced",
+            description: "Your speed is being monitored by an automated camera in this zone.",
+            category: .warning,
+            imageName: "sign_photo_speed_enforced",
+            tip: "Common in school zones and construction zones across Saskatchewan."
+        ),
+        RoadSign(
+            name: "Stop Sign Ahead",
+            description: "A stop sign is coming up. Begin slowing down now.",
+            category: .warning,
+            imageName: "sign_stop_ahead",
+            tip: "Used where the stop sign may not be visible until you are too close to stop safely."
+        ),
+        RoadSign(
+            name: "Road Narrows",
+            description: "The road becomes narrower ahead. Be prepared for less space.",
+            category: .warning,
+            imageName: "sign_road_narrows",
+            tip: "Slow down and be prepared to yield to oncoming traffic on single-lane sections."
+        ),
+        RoadSign(
+            name: "Narrow Bridge Ahead",
+            description: "The bridge ahead is narrower than the road. Proceed with caution.",
+            category: .warning,
+            imageName: "sign_narrow_bridge",
+            tip: "You may need to yield to oncoming traffic. Do not attempt to pass on a narrow bridge."
+        ),
+        RoadSign(
+            name: "Lane Ends",
+            description: "Your lane ends ahead. Merge safely into the continuing lane.",
+            category: .warning,
+            imageName: "sign_lane_ends",
+            tip: "Merge early and smoothly — don't race to the merge point."
+        ),
+        RoadSign(
+            name: "Reverse Curve",
+            description: "Two consecutive curves in opposite directions are ahead.",
+            category: .warning,
+            imageName: "sign_reverse_curve",
+            tip: "Slow down before the first curve — you won't have time to brake between the two."
+        ),
+        RoadSign(
+            name: "Sharp Curve Ahead",
+            description: "A sharper-than-normal curve is ahead. Reduce your speed significantly.",
+            category: .warning,
+            imageName: "sign_sharp_curve",
+            tip: "Sharp curves are the number one location for loss-of-control accidents on rural roads."
+        ),
+        RoadSign(
+            name: "Underpass Clearance",
+            description: "Maximum vehicle height allowed under the upcoming bridge is shown.",
+            category: .warning,
+            imageName: "sign_underpass",
+            tip: "If your vehicle exceeds the clearance height, find an alternate route immediately."
+        ),
+        RoadSign(
+            name: "Hidden Intersection",
+            description: "A concealed intersection is ahead. A vehicle may pull out unexpectedly.",
+            category: .warning,
+            imageName: "sign_hidden_intersection",
+            tip: "Reduce speed and be prepared to brake — the crossing driver may not see you."
+        ),
+        RoadSign(
+            name: "Added Lane",
+            description: "An additional lane is joining the road from a side road ahead.",
+            category: .warning,
+            imageName: "sign_added_lane",
+            tip: "Unlike a merge, traffic joining via an added lane does not need to yield immediately."
+        ),
+        RoadSign(
+            name: "Road Ends",
+            description: "The road ends ahead. A checkerboard pattern marks a dead end or barrier.",
+            category: .warning,
+            imageName: "sign_checkerboard",
+            tip: "Often placed at the end of a road that drops off, floods, or is not maintained."
+        ),
+        RoadSign(
+            name: "Pavement Ends",
+            description: "The paved surface ends ahead. The road becomes gravel or dirt.",
+            category: .warning,
+            imageName: "sign_pavement_ends",
+            tip: "Reduce speed before the surface change — gravel requires more braking distance."
+        ),
+        RoadSign(
+            name: "Surface Subject to Icing",
+            description: "This road section is prone to ice formation even when other roads are clear.",
+            category: .warning,
+            imageName: "sign_icing",
+            tip: "Common on bridges and shaded sections. Black ice forms here first — slow down."
+        ),
+        RoadSign(
+            name: "Snowmobile Crossing",
+            description: "Snowmobiles frequently cross this road in winter.",
+            category: .warning,
+            imageName: "sign_snowmobile_crossing",
+            tip: "Common on rural Saskatchewan roads near trails. Watch for snowmobiles at dusk and dawn."
+        ),
+        RoadSign(
+            name: "Cattle Crossing",
+            description: "Livestock may be crossing or on the road ahead.",
+            category: .warning,
+            imageName: "sign_cattle_crossing",
+            tip: "A cow on the road at night is nearly invisible. Slow down in cattle country."
+        ),
+        RoadSign(
+            name: "Playground Zone Ahead",
+            description: "A playground zone is ahead. Speed reduces to 30 km/h from sunrise to sunset.",
+            category: .warning,
+            imageName: "sign_playground",
+            tip: "Playground zones are active sunrise to sunset every day — not just school hours."
+        ),
+        RoadSign(
+            name: "School Bus Stop Ahead",
+            description: "A school bus stop is ahead. Be prepared to stop for a stopped bus with flashing lights.",
+            category: .warning,
+            imageName: "sign_school_bus_stop",
+            tip: "You must stop for a school bus with red lights flashing in both directions on undivided roads."
+        ),
+        RoadSign(
+            name: "Chevron",
+            description: "The road curves sharply in the direction shown. Follow the arrows.",
+            category: .warning,
+            imageName: "sign_chevron",
+            tip: "Multiple chevrons in a row indicate a very sharp curve. Slow down significantly."
+        ),
+        RoadSign(
+            name: "Slow Moving Vehicle",
+            description: "A slow-moving vehicle such as farm equipment may be ahead on the road.",
+            category: .warning,
+            imageName: "sign_slow_moving_vehicle",
+            tip: "Farm equipment can travel as slowly as 15–20 km/h. Allow plenty of following distance."
+        ),
+        RoadSign(
+            name: "Hazard Near Edge",
+            description: "A hazard or drop-off is close to the edge of the road.",
+            category: .warning,
+            imageName: "sign_hazard_edge",
+            tip: "Keep well away from the edge — the shoulder may be soft or the drop sudden."
+        ),
+        RoadSign(
+            name: "Overdimension Load",
+            description: "An oversized load vehicle is operating on this road.",
+            category: .warning,
+            imageName: "sign_overdimension",
+            tip: "Overdimension loads may occupy more than one lane. Give them as much space as possible."
+        ),
     ]
 
     // MARK: Information
@@ -315,6 +539,69 @@ extension RoadSign {
             category: .information,
             imageName: "sign_camping",
             tip: "Saskatchewan has many provincial parks — these signs are common in summer."
+        ),
+        RoadSign(
+            name: "Community Services",
+            description: "Indicates upcoming services available in the next community.",
+            category: .information,
+            imageName: "sign_community",
+            tip: "These advance signs give you time to decide whether to exit before reaching the community."
+        ),
+        RoadSign(
+            name: "Telephone",
+            description: "A public telephone is available nearby.",
+            category: .information,
+            imageName: "sign_telephone",
+            tip: "Less common now due to mobile phones, but still found at rest areas and remote locations."
+        ),
+        RoadSign(
+            name: "Picnic Area",
+            description: "A picnic area with facilities is ahead.",
+            category: .information,
+            imageName: "sign_picnic",
+            tip: "Saskatchewan's picnic areas are often alongside rivers and lakes — great stops on long drives."
+        ),
+        RoadSign(
+            name: "Accommodation",
+            description: "Hotel, motel, or lodging is available ahead or nearby.",
+            category: .information,
+            imageName: "sign_accommodation",
+            tip: "Look for these signs when approaching towns on long highway drives."
+        ),
+        RoadSign(
+            name: "Trailer Facilities",
+            description: "Facilities suitable for trailers and RVs are available nearby.",
+            category: .information,
+            imageName: "sign_trailer",
+            tip: "Indicates the facility has space and hookups for larger vehicles."
+        ),
+        RoadSign(
+            name: "Swimming",
+            description: "A swimming area or beach is nearby.",
+            category: .information,
+            imageName: "sign_swimming",
+            tip: "Common near Saskatchewan's many lakes and provincial parks in summer."
+        ),
+        RoadSign(
+            name: "Golf Course",
+            description: "A golf course is located nearby.",
+            category: .information,
+            imageName: "sign_golf",
+            tip: "Saskatchewan has over 250 golf courses — these signs are common on provincial highways."
+        ),
+        RoadSign(
+            name: "Police",
+            description: "A police station or detachment is located nearby.",
+            category: .information,
+            imageName: "sign_police",
+            tip: "RCMP detachments serve most rural Saskatchewan communities."
+        ),
+        RoadSign(
+            name: "Museum",
+            description: "A museum or historic site is located nearby.",
+            category: .information,
+            imageName: "sign_museum",
+            tip: "Saskatchewan has many heritage museums along its highway corridors."
         ),
     ]
 }
