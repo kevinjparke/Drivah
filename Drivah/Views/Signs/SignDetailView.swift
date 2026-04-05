@@ -46,16 +46,6 @@ struct SignDetailView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                // Shape callout
-                infoCard(title: "Shape", icon: "pentagon") {
-                    HStack {
-                        Text(shapeDescription)
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        SignBadgeView(sign: sign, size: 36)
-                    }
-                }
             }
             .padding()
         }
@@ -84,16 +74,6 @@ struct SignDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
-    private var shapeDescription: String {
-        switch sign.appearance.shape {
-        case .octagon:          return "Eight-sided (octagon) — reserved exclusively for Stop signs worldwide."
-        case .invertedTriangle: return "Inverted triangle — reserved exclusively for Yield signs."
-        case .diamond:          return "Diamond — used only for warning signs in Canada."
-        case .rectangle:        return "Rectangle — used for regulatory and information signs."
-        case .circle:           return "Circle — used for prohibition and railway signs."
-        case .pentagon:         return "Pentagon (point up) — reserved exclusively for school zone signs."
-        }
-    }
 }
 
 #Preview {
