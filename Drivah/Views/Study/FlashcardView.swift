@@ -95,7 +95,7 @@ struct FlashcardView: View {
         let flipped = flippedStates[index] ?? false
 
         return ZStack {
-            // Front face
+            // Front face — shows sign image if available, otherwise plain text
             cardFace {
                 VStack(spacing: 16) {
                     if rule.isSaskatoonSpecific {
@@ -107,10 +107,27 @@ struct FlashcardView: View {
                             .background(Color(hex: category.colorHex).opacity(0.1))
                             .clipShape(Capsule())
                     }
-                    Text(rule.question)
-                        .font(.title3)
-                        .fontWeight(.semibold)
-                        .multilineTextAlignment(.center)
+
+                    if let imageName = rule.imageName {
+                        // Sign image card — image is the primary content
+                        Image(imageName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 140)
+                            .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
+
+                        Text(rule.question)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    } else {
+                        // Text-only card
+                        Text(rule.question)
+                            .font(.title3)
+                            .fontWeight(.semibold)
+                            .multilineTextAlignment(.center)
+                    }
+
                     Text("Tap to reveal answer")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
@@ -120,9 +137,17 @@ struct FlashcardView: View {
 
             // Back face
             cardFace {
-                VStack(spacing: 16) {
+                VStack(spacing: 12) {
+                    if let imageName = rule.imageName {
+                        Image(imageName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 64)
+                            .opacity(0.6)
+                    }
+
                     Text(rule.answer)
-                        .font(.title2)
+                        .font(.title3)
                         .fontWeight(.bold)
                         .foregroundStyle(Color(hex: category.colorHex))
                         .multilineTextAlignment(.center)
@@ -135,7 +160,7 @@ struct FlashcardView: View {
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
-                    .frame(maxHeight: 120)
+                    .frame(maxHeight: 110)
                 }
             }
             .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))

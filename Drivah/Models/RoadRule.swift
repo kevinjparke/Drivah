@@ -17,9 +17,11 @@ final class RoadRule {
     var isLearned: Bool       // User has marked this rule as mastered
     var isSaskatoonSpecific: Bool  // Flag for rules unique to Saskatoon vs general Canada
 
-    // The many side of the Category → RoadRule relationship.
-    // `var category: Category?` is optional because a rule could theoretically be uncategorized.
-    // SwiftData infers the inverse of the @Relationship we declared on Category.rules.
+    // When set, the flashcard front shows this image instead of the question text.
+    // The value must match an image set name in Assets.xcassets (e.g. "sign_stop").
+    // Optional because most rules are text-only — only sign recognition cards use this.
+    var imageName: String?
+
     var category: Category?
 
     init(
@@ -28,7 +30,8 @@ final class RoadRule {
         answer: String,
         explanation: String,
         choices: [String],
-        isSaskatoonSpecific: Bool = false
+        isSaskatoonSpecific: Bool = false,
+        imageName: String? = nil
     ) {
         self.id = id
         self.question = question
@@ -37,5 +40,6 @@ final class RoadRule {
         self.choices = choices
         self.isLearned = false
         self.isSaskatoonSpecific = isSaskatoonSpecific
+        self.imageName = imageName
     }
 }

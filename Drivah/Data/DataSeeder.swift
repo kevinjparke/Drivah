@@ -11,8 +11,8 @@ import SwiftData
 // except it runs inside the app on first launch.
 struct DataSeeder {
 
-    // Bumped to v3 — clears old seed data before inserting fresh content.
-    static let seededKey = "drivah_has_seeded_v3"
+    // Bumped to v4 — adds image-based sign recognition flashcards.
+    static let seededKey = "drivah_has_seeded_v4"
 
     static func seedIfNeeded(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
@@ -124,58 +124,109 @@ struct DataSeeder {
         let category = Category(name: "Road Signs", icon: "exclamationmark.triangle.fill", colorHex: "#F39C12", order: 1)
         category.rules = [
             RoadRule(
-                question: "What does a red octagon sign always mean?",
-                answer: "Stop",
-                explanation: "The red octagon is universally reserved for STOP signs in Canada. You must come to a complete stop before the stop line, crosswalk, or intersection.",
-                choices: ["Yield", "Stop", "Do not enter", "Wrong way"]
+                question: "What does this sign mean?",
+                answer: "Stop — come to a complete stop",
+                explanation: "The red octagon is universally reserved for STOP signs. You must come to a complete stop before the stop line, crosswalk, or intersection and proceed only when safe.",
+                choices: ["Yield to oncoming traffic", "Stop — come to a complete stop", "Do not enter this road", "Slow down ahead"],
+                imageName: "sign_stop"
             ),
             RoadRule(
-                question: "What shape is a yield sign in Canada?",
-                answer: "Downward-pointing triangle",
-                explanation: "Yield signs are inverted (downward-pointing) triangles with a red border on a white background. You must slow down and give way to traffic already in the intersection.",
-                choices: ["Circle", "Diamond", "Downward-pointing triangle", "Pentagon"]
+                question: "What does this sign mean?",
+                answer: "Yield — slow down and give way",
+                explanation: "At a yield sign you must slow down and give the right of way to traffic already in the intersection. Stop completely if necessary.",
+                choices: ["Stop completely", "Yield — slow down and give way", "Merge with traffic", "Speed up to match traffic"],
+                imageName: "sign_yield"
             ),
             RoadRule(
-                question: "What does a diamond-shaped sign indicate?",
-                answer: "Warning",
-                explanation: "Diamond (square rotated 45 degrees) shaped signs are warning signs in Canada. They alert you to upcoming hazards like curves, intersections, or pedestrian crossings.",
-                choices: ["Regulatory", "Warning", "Information", "Construction"]
+                question: "What does this sign mean?",
+                answer: "Do not enter",
+                explanation: "You must not enter this road. This sign is commonly placed at exit ramps and on one-way streets to prevent drivers from going the wrong way.",
+                choices: ["Road closed ahead", "Do not enter", "No parking", "Wrong way — turn around"],
+                imageName: "sign_no_entry"
             ),
             RoadRule(
-                question: "What does a sign with a red circle and a line through it mean?",
-                answer: "The action shown is prohibited",
-                explanation: "A red circle with a diagonal slash (prohibition sign) means the action depicted inside is not permitted. For example, a left arrow with this sign means no left turns.",
-                choices: ["The action is mandatory", "The action is recommended", "The action is prohibited", "Caution required"]
+                question: "What does this sign mean?",
+                answer: "No left turn permitted",
+                explanation: "Left turns are prohibited at this intersection. Look for time-restricted versions that only prohibit left turns during certain hours.",
+                choices: ["Left lane closed", "No left turn permitted", "One way to the left", "Merge left"],
+                imageName: "sign_no_left_turn"
             ),
             RoadRule(
-                question: "What colour are regulatory signs in Canada?",
-                answer: "White with black text",
-                explanation: "Regulatory signs — which set the rules of the road — are white with black text and symbols. Speed limit signs, no-parking signs, and turn restriction signs are all this colour.",
-                choices: ["Yellow with black text", "Green with white text", "White with black text", "Blue with white text"]
+                question: "What does this sign mean?",
+                answer: "No U-turn permitted",
+                explanation: "U-turns are prohibited at this location. Even where not posted, U-turns are illegal wherever they create a hazard.",
+                choices: ["No left turn", "Roundabout ahead", "No U-turn permitted", "Keep right"],
+                imageName: "sign_no_u_turn"
             ),
             RoadRule(
-                question: "What colour background do construction and maintenance warning signs have?",
-                answer: "Orange",
-                explanation: "Construction signs have black letters or symbols on an orange background. They warn of construction zones, workers ahead, and changes to normal traffic patterns.",
-                choices: ["Yellow", "Orange", "Red", "White"]
+                question: "What does this sign mean?",
+                answer: "School zone — reduce speed to 30 km/h",
+                explanation: "The pentagon shape is unique to school zone signs. Speed reduces to 30 km/h when children are present, typically on school days.",
+                choices: ["Playground zone ahead", "School zone — reduce speed to 30 km/h", "Pedestrian crossing ahead", "Children crossing — stop"],
+                imageName: "sign_school_zone"
             ),
             RoadRule(
-                question: "What shape is a school zone sign in Saskatchewan?",
-                answer: "Pentagon",
-                explanation: "School zone signs have a pentagon shape with a fluorescent yellow-green background and show a black silhouette of children. The shape helps drivers recognize them quickly.",
-                choices: ["Diamond", "Octagon", "Pentagon", "Rectangle"]
+                question: "What does this sign mean?",
+                answer: "Railway crossing ahead",
+                explanation: "A railway track crosses the road ahead. Slow down, look and listen for trains in both directions before crossing.",
+                choices: ["Road narrows ahead", "Railway crossing ahead", "Level road surface", "Intersection ahead"],
+                imageName: "sign_railway_crossing"
             ),
             RoadRule(
-                question: "What colour sign indicates general information or service road information?",
-                answer: "Blue",
-                explanation: "Blue signs provide general information or service road information, such as locations of hospitals, gas stations, campgrounds, and other services.",
-                choices: ["Green", "Blue", "White", "Brown"]
+                question: "What does this sign mean?",
+                answer: "Slippery road surface",
+                explanation: "The road surface may be slippery, especially when wet or icy. Reduce your speed and increase your following distance.",
+                choices: ["Curve ahead", "Slippery road surface", "Bumpy road ahead", "Steep hill — use low gear"],
+                imageName: "sign_slippery_road"
             ),
             RoadRule(
-                question: "What does a green sign typically indicate?",
-                answer: "Traffic movement or directional guidance",
-                explanation: "Green signs indicate traffic movement such as turns that are permitted, or directional guidance such as highway exit signs and distance markers.",
-                choices: ["Regulatory information", "Warning of hazard", "Traffic movement or directional guidance", "Service area nearby"]
+                question: "What does this sign mean?",
+                answer: "Pedestrian crosswalk ahead",
+                explanation: "A crosswalk is ahead. You must stop and yield to pedestrians who are in or entering the crosswalk.",
+                choices: ["Playground zone", "Pedestrian crosswalk ahead", "School zone ahead", "Bicycle crossing"],
+                imageName: "sign_pedestrian_crossing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Road curves ahead — slow down",
+                explanation: "The road curves in the direction shown. Reduce your speed before entering the curve — braking mid-curve is dangerous.",
+                choices: ["Road curves ahead — slow down", "Winding road for several kilometres", "Sharp turn — use low gear", "Merge lane ahead"],
+                imageName: "sign_curve_ahead"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Animal crossing — watch for wildlife",
+                explanation: "Wild animals frequently cross this section of road. Reduce speed and scan the roadside, especially at dawn and dusk.",
+                choices: ["Farm equipment ahead", "Animal crossing — watch for wildlife", "Zoo nearby", "Cattle on road"],
+                imageName: "sign_animal_crossing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Divided highway begins — keep right",
+                explanation: "The road ahead is divided by a median. Stay to the right of the median and watch for traffic entering from the left.",
+                choices: ["Two-way traffic ahead", "Divided highway begins — keep right", "Road merges ahead", "Lane ends"],
+                imageName: "sign_divided_highway_begins"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Pavement ends ahead",
+                explanation: "The paved surface ends ahead and the road becomes gravel or dirt. Reduce speed before the surface change as gravel requires more stopping distance.",
+                choices: ["Road closed ahead", "Pavement ends ahead", "Rough road surface", "Construction zone begins"],
+                imageName: "sign_pavement_ends"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Traffic signals ahead",
+                explanation: "A set of traffic lights is ahead. Be prepared to stop. This sign is used where signals may not be visible until you are too close to stop safely.",
+                choices: ["Intersection ahead", "Traffic signals ahead", "Controlled railway crossing", "Emergency vehicle station"],
+                imageName: "sign_traffic_signal"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "No passing zone",
+                explanation: "You may not pass other vehicles in this zone. This sign is paired with a solid yellow centre line on the road surface.",
+                choices: ["Passing permitted here", "No passing zone", "Slow vehicle turnout", "Keep right of median"],
+                imageName: "sign_no_passing"
             ),
         ]
         return category
