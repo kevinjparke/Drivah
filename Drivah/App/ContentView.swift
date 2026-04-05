@@ -32,6 +32,12 @@ struct ContentView: View {
                 }
                 .tag(Tab.study)
 
+            SignsReferenceView()
+                .tabItem {
+                    Label("Signs", systemImage: "exclamationmark.triangle.fill")
+                }
+                .tag(Tab.signs)
+
             QuizView()
                 .tabItem {
                     Label("Quiz", systemImage: "checkmark.circle.fill")
@@ -51,7 +57,7 @@ struct ContentView: View {
 // Using an enum instead of Int tags means the compiler catches typos —
 // there's no equivalent of this safety in a JavaScript switch statement.
 enum Tab: String {
-    case home, study, quiz, progress
+    case home, study, signs, quiz, progress
 }
 
 #Preview {
