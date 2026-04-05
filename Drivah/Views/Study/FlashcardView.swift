@@ -9,57 +9,47 @@ import SwiftData
 struct FlashcardView: View {
     let category: Category
 
-    // @Environment(\.modelContext) gives us the SwiftData context for saving changes.
-    // This is like useContext(DatabaseContext) in React — it's injected from the top
-    // of the tree by .modelContainer() in DrivahApp.
     @Environment(\.modelContext) private var modelContext
 
     @State private var currentIndex: Int = 0
-    @State private var isFlipped: Bool = false
 
-    // dragOffset tracks how far the user has dragged the card horizontally.
-    // It's a CGSize (width + height) but we only use the width for left/right swipes.
-    @State private var dragOffset: CGSize = .zero
+    // isFlipped is now a dictionary keyed by rule index so each card remembers
+    // its own flip state independently as you swipe back and forth.
+    @State private var flippedStates: [Int: Bool] = [:]
 
     private var rules: [RoadRule] { category.rules }
     private var currentRule: RoadRule? { rules.isEmpty ? nil : rules[currentIndex] }
+    private var isFlipped: Bool { flippedStates[currentIndex] ?? false }
 
     var body: some View {
         VStack(spacing: 24) {
             progressHeader
-            Spacer()
+                .padding(.horizontal)
 
-            if let rule = currentRule {
-                flashcard(for: rule)
-                    // DragGesture tracks touch movement. minimumDistance prevents it
-                    // firing on taps (which we use for flipping).
-                    .gesture(
-                        DragGesture(minimumDistance: 20)
-                            .onChanged { value in
-                                // Only allow horizontal drag, resist vertical movement
-                                dragOffset = CGSize(width: value.translation.width, height: 0)
-                            }
-                            .onEnded { value in
-                                handleSwipe(translation: value.translation.width)
-                            }
-                    )
-                    // .offset moves the view visually without affecting layout —
-                    // like CSS `transform: translateX()`.
-                    .offset(dragOffset)
-                    // Animate the drag offset back to zero when released
-                    .animation(.interactiveSpring(), value: dragOffset)
+            // TabView with .page style gives us native iOS swipe-between-pages behaviour
+            // for free — the same control used in onboarding flows and image galleries.
+            // It handles the gesture, the snap physics, and the scroll indicator.
+            // Binding to $currentIndex keeps our state in sync with what page is visible.
+            TabView(selection: $currentIndex) {
+                ForEach(rules.indices, id: \.self) { index in
+                    flashcard(for: rules[index], index: index)
+                        .tag(index)
+                        // Padding inside the TabView creates the "peek at next card" effect
+                        .padding(.horizontal)
+                }
             }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            // Without this, TabView fills the whole screen.
+            // We constrain its height so controls sit below it.
+            .frame(height: 380)
 
-            Spacer()
+            pageIndicator
             controls
+                .padding(.horizontal)
         }
-        .padding()
+        .padding(.vertical)
         .navigationTitle(category.name)
         .navigationBarTitleDisplayMode(.inline)
-        // Reset flip state when the index changes so the new card starts face-up
-        .onChange(of: currentIndex) { _, _ in
-            isFlipped = false
-        }
     }
 
     // MARK: - Progress Header
@@ -82,12 +72,31 @@ struct FlashcardView: View {
         }
     }
 
+    // MARK: - Page Indicator
+
+    // A custom dot indicator since we hid the default one (indexDisplayMode: .never).
+    // The default one is white-on-white in light mode — easier to build our own.
+    private var pageIndicator: some View {
+        HStack(spacing: 6) {
+            ForEach(rules.indices, id: \.self) { index in
+                Capsule()
+                    .fill(index == currentIndex
+                          ? Color(hex: category.colorHex)
+                          : Color(hex: category.colorHex).opacity(0.25))
+                    .frame(width: index == currentIndex ? 20 : 6, height: 6)
+                    .animation(.spring(duration: 0.3), value: currentIndex)
+            }
+        }
+    }
+
     // MARK: - Flashcard
 
-    private func flashcard(for rule: RoadRule) -> some View {
-        ZStack {
-            // Front face — question
-            cardFace(content: {
+    private func flashcard(for rule: RoadRule, index: Int) -> some View {
+        let flipped = flippedStates[index] ?? false
+
+        return ZStack {
+            // Front face
+            cardFace {
                 VStack(spacing: 16) {
                     if rule.isSaskatoonSpecific {
                         Label("Saskatoon", systemImage: "mappin.circle.fill")
@@ -106,12 +115,11 @@ struct FlashcardView: View {
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 }
-            }, color: category.colorHex)
-            // Hide the front when flipped — rotation past 90° would show it mirrored
-            .opacity(isFlipped ? 0 : 1)
+            }
+            .opacity(flipped ? 0 : 1)
 
-            // Back face — answer + explanation
-            cardFace(content: {
+            // Back face
+            cardFace {
                 VStack(spacing: 16) {
                     Text(rule.answer)
                         .font(.title2)
@@ -129,40 +137,30 @@ struct FlashcardView: View {
                     }
                     .frame(maxHeight: 120)
                 }
-            }, color: category.colorHex)
-            // The back is pre-rotated 180° so when the whole card rotates to 180°
-            // it appears the right way around — the standard card flip technique.
+            }
             .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))
-            .opacity(isFlipped ? 1 : 0)
+            .opacity(flipped ? 1 : 0)
         }
-        // This single rotation drives the entire flip animation.
-        // rotation3DEffect is like CSS `rotateY()`.
         .rotation3DEffect(
-            .degrees(isFlipped ? 180 : 0),
+            .degrees(flipped ? 180 : 0),
             axis: (x: 0, y: 1, z: 0),
             perspective: 0.3
         )
         .onTapGesture {
             withAnimation(.spring(duration: 0.5)) {
-                isFlipped.toggle()
+                flippedStates[index] = !flipped
             }
         }
     }
 
-    // A generic card face builder — takes any SwiftUI content via a @ViewBuilder closure.
-    // @ViewBuilder is the same mechanism SwiftUI uses for `var body: some View`.
-    // It lets you pass a block of views as a parameter, like React children.
-    private func cardFace<Content: View>(
-        @ViewBuilder content: () -> Content,
-        color: String
-    ) -> some View {
+    private func cardFace<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: 20)
                 .fill(.regularMaterial)
                 .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 4)
 
             RoundedRectangle(cornerRadius: 20)
-                .stroke(Color(hex: color).opacity(0.3), lineWidth: 1.5)
+                .stroke(Color(hex: category.colorHex).opacity(0.3), lineWidth: 1.5)
 
             content()
                 .padding(24)
@@ -175,9 +173,8 @@ struct FlashcardView: View {
 
     private var controls: some View {
         HStack(spacing: 20) {
-            // Previous
             Button {
-                navigate(by: -1)
+                withAnimation { currentIndex = max(0, currentIndex - 1) }
             } label: {
                 Image(systemName: "chevron.left.circle.fill")
                     .font(.largeTitle)
@@ -187,7 +184,6 @@ struct FlashcardView: View {
 
             Spacer()
 
-            // Mark as learned / unlearned
             if let rule = currentRule {
                 Button {
                     toggleLearned(rule: rule)
@@ -204,9 +200,8 @@ struct FlashcardView: View {
 
             Spacer()
 
-            // Next
             Button {
-                navigate(by: 1)
+                withAnimation { currentIndex = min(rules.count - 1, currentIndex + 1) }
             } label: {
                 Image(systemName: "chevron.right.circle.fill")
                     .font(.largeTitle)
@@ -218,42 +213,15 @@ struct FlashcardView: View {
 
     // MARK: - Actions
 
-    private func navigate(by offset: Int) {
-        let next = currentIndex + offset
-        guard next >= 0 && next < rules.count else { return }
-        withAnimation(.easeInOut(duration: 0.2)) {
-            currentIndex = next
-            dragOffset = .zero
-        }
-    }
-
-    private func handleSwipe(translation: CGFloat) {
-        let threshold: CGFloat = 80
-        if translation < -threshold {
-            navigate(by: 1)   // swipe left → next
-        } else if translation > threshold {
-            navigate(by: -1)  // swipe right → previous
-        }
-        withAnimation(.spring()) {
-            dragOffset = .zero
-        }
-    }
-
     private func toggleLearned(rule: RoadRule) {
-        // withAnimation wraps a state change to animate its visual consequences.
-        // Any view that depends on `rule.isLearned` will animate the transition.
         withAnimation {
             rule.isLearned.toggle()
-            // SwiftData tracks changes automatically on @Model objects.
-            // try? save() flushes those changes to disk immediately.
             try? modelContext.save()
         }
     }
 }
 
 #Preview {
-    // Previews can be constructed with in-memory containers so you never need
-    // a running simulator to see UI changes — like Storybook for iOS.
     let config = ModelConfiguration(isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: Category.self, RoadRule.self, configurations: config)
 
@@ -264,6 +232,12 @@ struct FlashcardView: View {
             answer: "50 km/h",
             explanation: "Unless posted otherwise, the default speed limit in residential areas is 50 km/h.",
             choices: ["40 km/h", "50 km/h", "60 km/h", "70 km/h"]
+        ),
+        RoadRule(
+            question: "What is the speed limit in a school zone?",
+            answer: "30 km/h",
+            explanation: "School zones in Saskatchewan reduce to 30 km/h when children are present.",
+            choices: ["20 km/h", "30 km/h", "40 km/h", "50 km/h"]
         )
     ]
     container.mainContext.insert(category)
