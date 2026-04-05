@@ -94,7 +94,7 @@ struct QuizSessionView: View {
             .padding(.horizontal)
             .padding(.top)
 
-            // Question card
+            // Question card — shows sign image when available, otherwise text
             ZStack {
                 RoundedRectangle(cornerRadius: 20)
                     .fill(.regularMaterial)
@@ -110,10 +110,23 @@ struct QuizSessionView: View {
                             .background(Color(hex: category.colorHex).opacity(0.1))
                             .clipShape(Capsule())
                     }
-                    Text(rule.question)
-                        .font(.title3)
-                        .fontWeight(.semibold)
-                        .multilineTextAlignment(.center)
+
+                    if let imageName = rule.imageName {
+                        Image(imageName)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 130)
+                            .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
+                        Text(rule.question)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    } else {
+                        Text(rule.question)
+                            .font(.title3)
+                            .fontWeight(.semibold)
+                            .multilineTextAlignment(.center)
+                    }
                 }
                 .padding(24)
             }
@@ -164,15 +177,23 @@ struct QuizSessionView: View {
                     .shadow(color: .black.opacity(0.06), radius: 10, x: 0, y: 4)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("Correct answer")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Correct answer")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text(rule.answer)
+                                .font(.headline)
+                                .foregroundStyle(Color(hex: category.colorHex))
+                        }
                         Spacer()
+                        if let imageName = rule.imageName {
+                            Image(imageName)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 56, height: 56)
+                        }
                     }
-                    Text(rule.answer)
-                        .font(.headline)
-                        .foregroundStyle(Color(hex: category.colorHex))
 
                     Divider()
 
