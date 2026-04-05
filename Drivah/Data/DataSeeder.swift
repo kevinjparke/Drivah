@@ -11,20 +11,24 @@ import SwiftData
 // except it runs inside the app on first launch.
 struct DataSeeder {
 
-    // Bumped to v2 so existing users receive the expanded content on next launch.
-    static let seededKey = "drivah_has_seeded_v2"
+    // Bumped to v3 — clears old seed data before inserting fresh content.
+    static let seededKey = "drivah_has_seeded_v3"
 
     static func seedIfNeeded(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
+
+        // Delete all existing categories first. The cascade delete rule on
+        // Category.rules means all associated RoadRules are removed automatically.
+        // This ensures old seed versions don't leave stale data behind.
+        try? context.delete(model: Category.self)
+        try? context.delete(model: RoadRule.self)
+        try? context.save()
 
         let categories = makeCategories()
         for category in categories {
             context.insert(category)
         }
 
-        // try? is Swift's way of calling a throwing function and discarding the error.
-        // For a seed operation this is acceptable — if it fails, the guard above
-        // will let it retry next launch.
         try? context.save()
 
         UserDefaults.standard.set(true, forKey: seededKey)
