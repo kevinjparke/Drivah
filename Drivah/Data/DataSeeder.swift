@@ -11,8 +11,8 @@ import SwiftData
 // except it runs inside the app on first launch.
 struct DataSeeder {
 
-    // Bumped to v4 — adds image-based sign recognition flashcards.
-    static let seededKey = "drivah_has_seeded_v4"
+    // Bumped to v5 — Road Sign Meanings category now uses sign images throughout.
+    static let seededKey = "drivah_has_seeded_v5"
 
     static func seedIfNeeded(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
@@ -402,59 +402,88 @@ struct DataSeeder {
     private static func makeRoadSignMeanings() -> Category {
         let category = Category(name: "Road Sign Meanings", icon: "signpost.right.fill", colorHex: "#D35400", order: 5)
         category.rules = [
+            // Traffic signal behaviour questions — no image needed, these are about light states
             RoadRule(
-                question: "What does a flashing red light mean?",
+                question: "What does a flashing red traffic light mean?",
                 answer: "Stop, then proceed when safe",
-                explanation: "When approaching a flashing red light you must stop, but you may then proceed when it is safe. Treat it like a stop sign.",
+                explanation: "A flashing red light has the same meaning as a stop sign. You must come to a complete stop and may proceed only when it is safe to do so.",
                 choices: ["Slow down and yield", "Stop, then proceed when safe", "Proceed with caution without stopping", "Do not enter"]
             ),
             RoadRule(
-                question: "What does a flashing amber (yellow) light mean?",
+                question: "What does a flashing amber (yellow) traffic light mean?",
                 answer: "Proceed with caution",
-                explanation: "When approaching a flashing amber (yellow) light, you must proceed with caution. It warns you of a hazard or that traffic lights ahead may be red.",
+                explanation: "A flashing amber light warns you to proceed with caution. It does not require you to stop, but you must be alert to hazards at or near the intersection.",
                 choices: ["Stop immediately", "Proceed with caution", "Yield to all traffic", "Speed up to clear the intersection"]
             ),
             RoadRule(
-                question: "What does a yellow diamond-shaped sign indicate?",
-                answer: "A warning of a hazard or unusual condition ahead",
-                explanation: "Warning signs are diamond shaped and are yellow or orange with black letters or symbols. They warn of dangerous or unusual conditions ahead, such as a curve, turn, dip or side road.",
-                choices: ["A mandatory rule to obey", "A warning of a hazard or unusual condition ahead", "A service or information area", "A construction zone speed limit"]
+                question: "What does a solid green arrow alongside a red light mean?",
+                answer: "Proceed in the direction of the arrow after yielding",
+                explanation: "You may proceed in the direction the arrow points, but only after yielding the right of way to any other vehicles and pedestrians already in the intersection.",
+                choices: ["Stop and wait for a full green light", "Proceed in the direction of the arrow after yielding", "Turn without yielding since the arrow is green", "Treat it as a green light in all directions"]
+            ),
+            // Image-based sign recognition questions
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Yield — reduce speed and give right of way",
+                explanation: "At a yield sign you must reduce speed and give the right of way to traffic already in or approaching the intersection. Stop completely if necessary.",
+                choices: ["Stop completely before proceeding", "Yield — reduce speed and give right of way", "Merge and match traffic speed", "Slow to 30 km/h"],
+                imageName: "sign_yield"
             ),
             RoadRule(
-                question: "What must you do at a yield sign?",
-                answer: "Reduce speed and give right of way; stop if necessary",
-                explanation: "A yield sign means you must reduce speed when approaching an intersection. Give right of way and stop if necessary if any other traffic is in, or closely approaching, the intersection.",
-                choices: ["Come to a complete stop always", "Reduce speed and give right of way; stop if necessary", "Proceed at your current speed", "Flash your lights and proceed"]
+                question: "What does this sign mean?",
+                answer: "Railway crossing — yield and stop if a train is coming",
+                explanation: "The crossbuck sign has the same meaning as a yield sign at a railway crossing. You must look and listen in both directions and stop if a train is approaching.",
+                choices: ["Stop completely — train is crossing now", "Railway crossing — yield and stop if a train is coming", "Road closes ahead", "Slow to 30 km/h for rough track"],
+                imageName: "sign_railway_crossing"
             ),
             RoadRule(
-                question: "What does a crossbuck (X-shaped sign) at a railway crossing mean?",
-                answer: "The same as a yield sign -- give right of way and stop if necessary",
-                explanation: "The crossbuck is the traditional symbol at roadway-railway crossings. Its colour is the same as a yield sign and has the same meaning: give right of way and stop if necessary.",
-                choices: ["The same as a stop sign", "The same as a yield sign -- give right of way and stop if necessary", "Slow to 30 km/h", "A train is currently crossing"]
+                question: "What does this sign mean?",
+                answer: "This vehicle travels under 40 km/h — slow down",
+                explanation: "The slow-moving vehicle emblem is mounted on the rear of vehicles that travel slower than 40 km/h such as farm equipment. Slow down and be prepared to pass safely when it is clear.",
+                choices: ["Vehicle is turning right", "This vehicle travels under 40 km/h — slow down", "Vehicle is oversized", "Vehicle has a mechanical fault"],
+                imageName: "sign_slow_moving_vehicle"
             ),
             RoadRule(
-                question: "What does a slow-moving vehicle sign (orange triangle) on the back of a vehicle mean?",
-                answer: "The vehicle travels at speeds less than 40 km/h",
-                explanation: "The slow-moving vehicle sign is mounted on the rear of vehicles that travel at speeds less than 40 km/h. It warns drivers approaching from behind to slow down.",
-                choices: ["The vehicle is turning right", "The vehicle travels at speeds less than 40 km/h", "The vehicle is oversized or overwidth", "The vehicle has a mechanical problem"]
+                question: "What does this sign mean?",
+                answer: "School zone — reduce speed to 30 km/h",
+                explanation: "The pentagon shape is used exclusively for school zone signs. Speed reduces to 30 km/h when children are present, on school days.",
+                choices: ["Playground zone — 30 km/h sunrise to sunset", "Hospital zone ahead", "School zone — reduce speed to 30 km/h", "Pedestrian crossing zone"],
+                imageName: "sign_school_zone"
             ),
             RoadRule(
-                question: "What does a pentagon-shaped fluorescent yellow-green sign show?",
-                answer: "A school zone ahead",
-                explanation: "School zone signs have a pentagon shape with a fluorescent yellow-green background and show a black silhouette of children. They indicate a school zone where reduced speed limits apply.",
-                choices: ["A hospital zone", "A playground zone", "A school zone ahead", "A pedestrian crossing zone"]
+                question: "What does this sign mean?",
+                answer: "Warning — hazard or unusual condition ahead",
+                explanation: "Yellow diamond signs are warning signs. They alert you to dangerous or unusual conditions ahead such as curves, intersections, dips, or animals on the road.",
+                choices: ["Mandatory rule — you must obey", "Warning — hazard or unusual condition ahead", "Service area nearby", "Construction zone speed limit"],
+                imageName: "sign_curve_ahead"
             ),
             RoadRule(
-                question: "What does a sign with a solid green arrow alongside a red light mean?",
-                answer: "Proceed in the direction of the arrow after yielding to other vehicles and pedestrians",
-                explanation: "When approaching a red light and a solid green arrow, you may proceed in the direction of the arrow only after yielding the right of way to any other vehicles and pedestrians.",
-                choices: ["Stop and wait for a full green light", "Proceed in the direction of the arrow after yielding to other vehicles and pedestrians", "Turn only if no pedestrians are crossing", "Treat it like a green light in all directions"]
+                question: "What does this sign mean?",
+                answer: "Playground zone — 30 km/h from sunrise to sunset",
+                explanation: "Playground zones are active from sunrise to sunset every day of the year, not just school hours. The speed limit drops to 30 km/h for the protection of children.",
+                choices: ["School zone on school days only", "Playground zone — 30 km/h from sunrise to sunset", "Park entrance ahead", "Children crossing — stop always"],
+                imageName: "sign_playground"
             ),
             RoadRule(
-                question: "What colour are information or guide signs on Saskatchewan highways?",
-                answer: "Green with white text",
-                explanation: "Green signs indicate traffic movement such as permitted turns or directional guidance, including highway signs and distance markers to cities and towns.",
-                choices: ["Blue with white text", "Green with white text", "White with black text", "Brown with white text"]
+                question: "What does this sign mean?",
+                answer: "Road surface may be icy — reduce speed",
+                explanation: "This sign warns that this section of road is prone to ice formation even when other roads are clear. It is especially common on bridges and shaded areas.",
+                choices: ["Slippery road when wet only", "Road surface may be icy — reduce speed", "Winter tires required", "Road closed in winter"],
+                imageName: "sign_icing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Photo radar is in use — your speed may be recorded",
+                explanation: "This sign warns that automated speed enforcement is active in this area. Tickets are mailed to the registered vehicle owner. Slow down.",
+                choices: ["Police checkpoint ahead", "Photo radar is in use — your speed may be recorded", "Security cameras monitor this road", "Speed limit strictly enforced"],
+                imageName: "sign_photo_speed_enforced"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Stop sign ahead — begin slowing now",
+                explanation: "This warning sign is used where the stop sign ahead may not be visible until you are too close to stop safely. Begin reducing your speed when you see this sign.",
+                choices: ["You are approaching a yield sign", "Stop sign ahead — begin slowing now", "Traffic light ahead is red", "Road ends — turn required"],
+                imageName: "sign_stop_ahead"
             ),
         ]
         return category
