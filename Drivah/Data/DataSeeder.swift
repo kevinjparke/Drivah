@@ -11,8 +11,8 @@ import SwiftData
 // except it runs inside the app on first launch.
 struct DataSeeder {
 
-    // Bumped to v5 — Road Sign Meanings category now uses sign images throughout.
-    static let seededKey = "drivah_has_seeded_v5"
+    // Bumped to v6 — Road Sign Meanings category now has all 74 image-based sign questions.
+    static let seededKey = "drivah_has_seeded_v6"
 
     static func seedIfNeeded(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
@@ -402,88 +402,543 @@ struct DataSeeder {
     private static func makeRoadSignMeanings() -> Category {
         let category = Category(name: "Road Sign Meanings", icon: "signpost.right.fill", colorHex: "#D35400", order: 5)
         category.rules = [
-            // Traffic signal behaviour questions — no image needed, these are about light states
-            RoadRule(
-                question: "What does a flashing red traffic light mean?",
-                answer: "Stop, then proceed when safe",
-                explanation: "A flashing red light has the same meaning as a stop sign. You must come to a complete stop and may proceed only when it is safe to do so.",
-                choices: ["Slow down and yield", "Stop, then proceed when safe", "Proceed with caution without stopping", "Do not enter"]
-            ),
-            RoadRule(
-                question: "What does a flashing amber (yellow) traffic light mean?",
-                answer: "Proceed with caution",
-                explanation: "A flashing amber light warns you to proceed with caution. It does not require you to stop, but you must be alert to hazards at or near the intersection.",
-                choices: ["Stop immediately", "Proceed with caution", "Yield to all traffic", "Speed up to clear the intersection"]
-            ),
-            RoadRule(
-                question: "What does a solid green arrow alongside a red light mean?",
-                answer: "Proceed in the direction of the arrow after yielding",
-                explanation: "You may proceed in the direction the arrow points, but only after yielding the right of way to any other vehicles and pedestrians already in the intersection.",
-                choices: ["Stop and wait for a full green light", "Proceed in the direction of the arrow after yielding", "Turn without yielding since the arrow is green", "Treat it as a green light in all directions"]
-            ),
-            // Image-based sign recognition questions
+
+            // MARK: Regulatory
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "Yield — reduce speed and give right of way",
-                explanation: "At a yield sign you must reduce speed and give the right of way to traffic already in or approaching the intersection. Stop completely if necessary.",
-                choices: ["Stop completely before proceeding", "Yield — reduce speed and give right of way", "Merge and match traffic speed", "Slow to 30 km/h"],
+                answer: "Stop — come to a complete stop before proceeding",
+                explanation: "You must come to a complete stop before the stop line, crosswalk, or intersection. A rolling stop is an automatic fail on the SGI road test.",
+                choices: ["Yield to oncoming traffic", "Stop — come to a complete stop before proceeding", "Do not enter this road", "Slow down to 30 km/h"],
+                imageName: "sign_stop"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Yield — slow down and give the right of way",
+                explanation: "You must slow down and give the right of way to traffic already in or approaching the intersection. Stop completely if necessary.",
+                choices: ["Stop completely always", "Yield — slow down and give the right of way", "Merge with traffic", "Speed up to match traffic flow"],
                 imageName: "sign_yield"
             ),
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "Railway crossing — yield and stop if a train is coming",
-                explanation: "The crossbuck sign has the same meaning as a yield sign at a railway crossing. You must look and listen in both directions and stop if a train is approaching.",
-                choices: ["Stop completely — train is crossing now", "Railway crossing — yield and stop if a train is coming", "Road closes ahead", "Slow to 30 km/h for rough track"],
-                imageName: "sign_railway_crossing"
+                answer: "Maximum speed limit is 50 km/h",
+                explanation: "You must not exceed 50 km/h. Speed limits apply in ideal conditions — driving too fast for conditions is an offence even below the posted limit.",
+                choices: ["Minimum speed is 50 km/h", "Maximum speed limit is 50 km/h", "Recommended speed on curve ahead", "Speed limit ends — resume normal speed"],
+                imageName: "sign_speed_50"
             ),
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "This vehicle travels under 40 km/h — slow down",
-                explanation: "The slow-moving vehicle emblem is mounted on the rear of vehicles that travel slower than 40 km/h such as farm equipment. Slow down and be prepared to pass safely when it is clear.",
-                choices: ["Vehicle is turning right", "This vehicle travels under 40 km/h — slow down", "Vehicle is oversized", "Vehicle has a mechanical fault"],
-                imageName: "sign_slow_moving_vehicle"
+                answer: "Maximum speed limit is 100 km/h",
+                explanation: "You must not exceed 100 km/h. This is the common speed limit on Saskatchewan rural highways. Some sections may be posted at 110 km/h.",
+                choices: ["Minimum highway speed is 100 km/h", "Maximum speed limit is 100 km/h", "Speed limit ahead will increase to 100", "Highway begins — no speed limit"],
+                imageName: "sign_speed_100"
             ),
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "School zone — reduce speed to 30 km/h",
-                explanation: "The pentagon shape is used exclusively for school zone signs. Speed reduces to 30 km/h when children are present, on school days.",
-                choices: ["Playground zone — 30 km/h sunrise to sunset", "Hospital zone ahead", "School zone — reduce speed to 30 km/h", "Pedestrian crossing zone"],
-                imageName: "sign_school_zone"
+                answer: "Do not enter — you would be driving against traffic",
+                explanation: "You must not enter this road. This sign is placed at exit ramps and on one-way streets. Entering means driving directly into oncoming traffic.",
+                choices: ["Road closed for construction", "Do not enter — you would be driving against traffic", "No parking on this road", "Restricted access — permit only"],
+                imageName: "sign_no_entry"
             ),
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "Warning — hazard or unusual condition ahead",
-                explanation: "Yellow diamond signs are warning signs. They alert you to dangerous or unusual conditions ahead such as curves, intersections, dips, or animals on the road.",
-                choices: ["Mandatory rule — you must obey", "Warning — hazard or unusual condition ahead", "Service area nearby", "Construction zone speed limit"],
+                answer: "No left turns permitted",
+                explanation: "Left turns are prohibited at this intersection. Some versions are time-restricted and only apply during certain hours — check for times posted on the sign.",
+                choices: ["Left lane closed ahead", "No left turns permitted", "One-way street to the left", "Keep left of obstruction"],
+                imageName: "sign_no_left_turn"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "No right turns permitted",
+                explanation: "Right turns are prohibited at this intersection. This is common near school zones and areas with heavy pedestrian traffic.",
+                choices: ["Right lane closed ahead", "No right turns permitted", "One-way street to the right", "Keep right of obstruction"],
+                imageName: "sign_no_right_turn"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "No U-turns permitted",
+                explanation: "U-turns are prohibited at this location. Even where not posted, U-turns are illegal wherever they create a hazard to other road users.",
+                choices: ["No left turn permitted", "No U-turns permitted", "Roundabout ahead", "Merge left required"],
+                imageName: "sign_no_u_turn"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "One-way street — traffic flows in the direction shown",
+                explanation: "Traffic on this road flows in one direction only. Entering from the wrong direction means driving into oncoming traffic and you will see No Entry signs.",
+                choices: ["Keep right of centre", "One-way street — traffic flows in the direction shown", "Lane closed ahead", "Merge required"],
+                imageName: "sign_one_way"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "No passing zone — do not overtake other vehicles",
+                explanation: "You may not pass other vehicles in this zone. This sign is typically paired with a solid yellow centre line painted on the road surface.",
+                choices: ["Passing is permitted here", "No passing zone — do not overtake other vehicles", "Slow vehicle pullout ahead", "Keep right of median"],
+                imageName: "sign_no_passing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Keep to the right of the median or obstruction",
+                explanation: "You must keep to the right side of a median, traffic island, or obstruction. This sign is placed at the start of medians and highway splits.",
+                choices: ["Right lane closed", "Keep to the right of the median or obstruction", "Merge right ahead", "Road narrows — stay right"],
+                imageName: "sign_keep_right"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Do not pass — passing is prohibited here",
+                explanation: "You must not overtake other vehicles in this zone. It is commonly used alongside solid yellow centre lines on two-lane roads where sight distances are limited.",
+                choices: ["Passing is now permitted", "Do not pass — passing is prohibited here", "Slow vehicle zone", "Single lane road ahead"],
+                imageName: "sign_do_not_pass"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Reduce speed — entering a work zone",
+                explanation: "You must slow to the posted speed when entering a construction or work zone. Fines for speeding are doubled in work zones, even when workers are not present.",
+                choices: ["Recommended speed for curve", "Reduce speed — entering a work zone", "Maximum highway speed ahead", "School zone — 30 km/h"],
+                imageName: "sign_work_zone_speed"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Passing is permitted here when safe",
+                explanation: "You may pass other vehicles when it is safe to do so. Always check oncoming traffic, signal, and confirm there is enough distance before passing.",
+                choices: ["No passing in this zone", "Passing is permitted here when safe", "High occupancy vehicle lane", "Overtaking lane begins"],
+                imageName: "sign_passing_permitted"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "U-turns are permitted at this location",
+                explanation: "You may make a U-turn here when it is safe. Always ensure you have a clear view in both directions and that no vehicles or pedestrians are in your path.",
+                choices: ["No U-turn permitted", "U-turns are permitted at this location", "Left turn only", "Detour route — turn around"],
+                imageName: "sign_u_turn_permitted"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Heavy trucks must use this designated route",
+                explanation: "Commercial heavy trucks are required to follow this route. This directs truck traffic away from residential roads or roads with weight restrictions.",
+                choices: ["Trucks prohibited on this road", "Heavy trucks must use this designated route", "Weigh station ahead — all trucks stop", "Road suitable for all vehicles"],
+                imageName: "sign_heavy_trucks"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Heavy trucks are prohibited on this road",
+                explanation: "Commercial heavy trucks may not use this road. This is common near weight-restricted bridges or in residential and school areas.",
+                choices: ["Trucks must use this road", "Heavy trucks are prohibited on this road", "Truck inspection station ahead", "Low clearance ahead"],
+                imageName: "sign_no_heavy_trucks"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Vehicles carrying dangerous goods must use this route",
+                explanation: "This route is designated for vehicles transporting dangerous goods. These routes keep hazardous materials away from populated and sensitive areas.",
+                choices: ["Dangerous goods are prohibited here", "Vehicles carrying dangerous goods must use this route", "Hazardous area ahead", "Industrial vehicles only"],
+                imageName: "sign_dangerous_goods"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Vehicles carrying dangerous goods are prohibited",
+                explanation: "Vehicles transporting dangerous goods may not use this road. Common near tunnels, bridges, schools, and densely populated areas.",
+                choices: ["Dangerous goods route ahead", "Vehicles carrying dangerous goods are prohibited", "Chemical spill — road closed", "Flammable materials detected"],
+                imageName: "sign_no_dangerous_goods"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Commercial vehicles must stop for inspection",
+                explanation: "Commercial vehicles must pull into the inspection station ahead. Passenger vehicles are not required to stop at truck inspection stations.",
+                choices: ["All vehicles must stop", "Commercial vehicles must stop for inspection", "Weigh scale for oversize loads", "Customs checkpoint ahead"],
+                imageName: "sign_truck_inspection"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Maximum vehicle weight limit for this road or bridge",
+                explanation: "Vehicles exceeding the posted weight limit in tonnes may not use this road or bridge. Exceeding it can cause structural damage and carries significant fines.",
+                choices: ["Recommended load for highway", "Maximum vehicle weight limit for this road or bridge", "Axle weight must be checked", "Bridge weight — inform authorities"],
+                imageName: "sign_weight_limit"
+            ),
+
+            // MARK: Warning
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Curve ahead — reduce your speed",
+                explanation: "The road curves in the direction shown. Reduce speed before entering the curve. Braking while mid-curve is dangerous and can cause loss of control.",
+                choices: ["Winding road for several kilometres", "Curve ahead — reduce your speed", "Sharp turn — use low gear", "Road bends back to the right"],
                 imageName: "sign_curve_ahead"
             ),
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "Playground zone — 30 km/h from sunrise to sunset",
-                explanation: "Playground zones are active from sunrise to sunset every day of the year, not just school hours. The speed limit drops to 30 km/h for the protection of children.",
-                choices: ["School zone on school days only", "Playground zone — 30 km/h from sunrise to sunset", "Park entrance ahead", "Children crossing — stop always"],
-                imageName: "sign_playground"
+                answer: "Winding road ahead — multiple curves",
+                explanation: "A series of curves are coming. Reduce speed and be prepared to navigate multiple turns. Common on rural Saskatchewan roads.",
+                choices: ["Curve ahead — single bend", "Winding road ahead — multiple curves", "S-curve — sharp turns", "Scenic route — no hazard"],
+                imageName: "sign_winding_road"
             ),
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "Road surface may be icy — reduce speed",
-                explanation: "This sign warns that this section of road is prone to ice formation even when other roads are clear. It is especially common on bridges and shaded areas.",
-                choices: ["Slippery road when wet only", "Road surface may be icy — reduce speed", "Winter tires required", "Road closed in winter"],
-                imageName: "sign_icing"
+                answer: "Steep hill ahead — use a lower gear",
+                explanation: "A steep downgrade is ahead. Shift to a lower gear to use engine braking. Riding the brakes continuously will overheat them and reduce stopping ability.",
+                choices: ["Hill ends — resume speed", "Steep hill ahead — use a lower gear", "Bump ahead — reduce speed", "Mountain pass ahead"],
+                imageName: "sign_steep_hill"
             ),
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "Photo radar is in use — your speed may be recorded",
-                explanation: "This sign warns that automated speed enforcement is active in this area. Tickets are mailed to the registered vehicle owner. Slow down.",
-                choices: ["Police checkpoint ahead", "Photo radar is in use — your speed may be recorded", "Security cameras monitor this road", "Speed limit strictly enforced"],
+                answer: "Road surface is slippery — reduce speed",
+                explanation: "The road surface may be slippery when wet or icy. Reduce speed and increase following distance. Common near bridges which ice before the road surface.",
+                choices: ["Road floods in heavy rain", "Road surface is slippery — reduce speed", "Loose gravel on road", "Surface subject to icing only in winter"],
+                imageName: "sign_slippery_road"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Pedestrian crosswalk ahead — watch for people crossing",
+                explanation: "A marked crosswalk is ahead. You must stop and yield to pedestrians who are in or entering the crosswalk.",
+                choices: ["School zone ahead", "Pedestrian crosswalk ahead — watch for people crossing", "Playground zone begins", "Bicycle crossing ahead"],
+                imageName: "sign_pedestrian_crossing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "School zone — speed reduces to 30 km/h when children are present",
+                explanation: "The pentagon shape is used only for school zones. Speed drops to 30 km/h on school days when children are present. Fines are doubled in school zones.",
+                choices: ["Playground zone — 30 km/h sunrise to sunset", "School zone — speed reduces to 30 km/h when children are present", "Pedestrian crossing ahead", "Children hospital nearby"],
+                imageName: "sign_school_zone"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Railway crossing ahead — yield and stop if a train is coming",
+                explanation: "A railway track crosses the road ahead. Slow down, look and listen in both directions. Stop if a train is approaching — never try to beat a train.",
+                choices: ["Level road after hill", "Railway crossing ahead — yield and stop if a train is coming", "Road closed ahead", "Industrial area crossing"],
+                imageName: "sign_railway_crossing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Intersection ahead — be prepared to yield or stop",
+                explanation: "An intersection is approaching. Slow down, check for traffic from all directions, and be prepared to yield or stop depending on who has the right of way.",
+                choices: ["T-intersection — road ends", "Intersection ahead — be prepared to yield or stop", "Controlled intersection ahead", "Railway crossing ahead"],
+                imageName: "sign_intersection"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "T-intersection — the road you are on ends ahead",
+                explanation: "The road ends at a T-intersection ahead. You must turn either left or right. Plan your turn in advance so you can signal and position correctly.",
+                choices: ["Four-way intersection ahead", "T-intersection — the road you are on ends ahead", "Road merges ahead", "Detour — turn around"],
+                imageName: "sign_t_intersection"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Two lanes are merging into one ahead",
+                explanation: "Traffic from a side road is merging into your lane. The merging driver must yield, but you should make space if it is safe to do so.",
+                choices: ["Lane added ahead", "Two lanes are merging into one ahead", "Road splits into two lanes", "Keep left — right lane ends"],
+                imageName: "sign_merging_traffic"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Two-way traffic ahead — stay right of the centre line",
+                explanation: "You are leaving a divided road and entering a section with two-way traffic. Oncoming vehicles will now share the road. Stay to the right of the centre line.",
+                choices: ["Divided highway begins", "Two-way traffic ahead — stay right of the centre line", "Passing lane ends", "Traffic narrows to one lane"],
+                imageName: "sign_two_way_traffic"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Divided highway begins — keep right of the median",
+                explanation: "The road ahead is divided by a median or barrier. Traffic flows in opposite directions. Keep to the right and do not cross the median.",
+                choices: ["Two-way traffic ahead", "Divided highway begins — keep right of the median", "Divided highway ends", "Passing lane begins"],
+                imageName: "sign_divided_highway_begins"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Divided highway ends — prepare for two-way traffic",
+                explanation: "The divided section of highway ends ahead. Oncoming traffic will share the road. Move to the right and be alert for vehicles approaching from the other direction.",
+                choices: ["Divided highway begins", "Divided highway ends — prepare for two-way traffic", "Highway splits into two roads", "Median ends — passing permitted"],
+                imageName: "sign_divided_highway_ends"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Animal crossing — watch for wildlife on the road",
+                explanation: "Wild animals, particularly deer, frequently cross this section of road. Reduce speed and scan the roadside. If you see one animal, there are often more nearby.",
+                choices: ["Farm animals on road — slow down", "Animal crossing — watch for wildlife on the road", "Zoo or wildlife park ahead", "Cattle drive in progress"],
+                imageName: "sign_animal_crossing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Bump or rough road surface ahead",
+                explanation: "A raised bump or rough surface is ahead. Reduce speed to avoid vehicle damage and loss of control. Hitting a bump at highway speed can affect your steering.",
+                choices: ["Dip in road ahead", "Bump or rough road surface ahead", "Steep hill begins", "Gravel road surface ahead"],
+                imageName: "sign_bump"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Dip in the road ahead — reduce speed",
+                explanation: "A dip or low point in the road is ahead. Reduce speed. Dips can conceal standing water after rain and may cause your vehicle to bottom out at high speed.",
+                choices: ["Bump in road ahead", "Dip in the road ahead — reduce speed", "Bridge with low clearance", "Road floods in heavy rain"],
+                imageName: "sign_dip"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Traffic signals ahead — prepare to stop",
+                explanation: "A set of traffic lights is ahead. Begin slowing down. This sign is used where the signals may not be visible until you are too close to stop comfortably.",
+                choices: ["Railway crossing ahead", "Traffic signals ahead — prepare to stop", "Intersection controlled by stop signs", "Emergency vehicle station ahead"],
+                imageName: "sign_traffic_signal"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Obstruction in road — pass on either side",
+                explanation: "There is an obstruction such as a median nose or traffic island in the road ahead. You may pass on either side. Check for arrows indicating the preferred side.",
+                choices: ["Road closed — turn back", "Obstruction in road — pass on either side", "Construction barricade ahead", "One-way road begins"],
+                imageName: "sign_obstruction"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Photo enforcement camera is monitoring this area",
+                explanation: "An automated enforcement camera is monitoring this location for red light violations or other infractions. Violations are recorded and fines are mailed to the registered owner.",
+                choices: ["Speed photo radar ahead", "Photo enforcement camera is monitoring this area", "CCTV security camera", "Police observation post"],
+                imageName: "sign_photo_enforced"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Speed photo radar in use — your speed is being recorded",
+                explanation: "Automated speed cameras are active in this zone. Exceeding the speed limit will result in a ticket mailed to the registered vehicle owner.",
+                choices: ["Red light camera ahead", "Speed photo radar in use — your speed is being recorded", "Police speed check", "Speed limit strictly enforced zone"],
                 imageName: "sign_photo_speed_enforced"
             ),
             RoadRule(
                 question: "What does this sign mean?",
-                answer: "Stop sign ahead — begin slowing now",
-                explanation: "This warning sign is used where the stop sign ahead may not be visible until you are too close to stop safely. Begin reducing your speed when you see this sign.",
-                choices: ["You are approaching a yield sign", "Stop sign ahead — begin slowing now", "Traffic light ahead is red", "Road ends — turn required"],
+                answer: "Stop sign ahead — begin slowing down now",
+                explanation: "A stop sign is coming up ahead. This warning sign is placed where the stop sign may not be visible in time for drivers to stop safely.",
+                choices: ["Yield sign ahead", "Stop sign ahead — begin slowing down now", "Traffic light ahead is red", "Road ends — turn required"],
                 imageName: "sign_stop_ahead"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Road narrows ahead — be prepared for less space",
+                explanation: "The road becomes narrower ahead. Reduce speed and be prepared to yield to oncoming traffic. Common near older bridges and construction zones.",
+                choices: ["Lane added ahead", "Road narrows ahead — be prepared for less space", "Road widens — two lanes begin", "Divided highway begins"],
+                imageName: "sign_road_narrows"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Narrow bridge ahead — proceed with caution",
+                explanation: "The bridge ahead is narrower than the road. Do not attempt to pass on the bridge. You may need to yield to oncoming traffic before crossing.",
+                choices: ["Bridge weight limit ahead", "Narrow bridge ahead — proceed with caution", "Road surface changes at bridge", "Low clearance bridge"],
+                imageName: "sign_narrow_bridge"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Lane ends ahead — merge safely",
+                explanation: "Your lane ends ahead. Merge into the continuing lane early and smoothly. Do not race other vehicles to the merge point.",
+                choices: ["Road narrows — slow down", "Lane ends ahead — merge safely", "Two lanes merge from the right", "Road closed — take next exit"],
+                imageName: "sign_lane_ends"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Reverse curve — two curves in opposite directions ahead",
+                explanation: "Two consecutive curves in opposite directions are ahead. Slow down before the first curve as you will not have time or space to brake between the two.",
+                choices: ["Winding road ahead", "Reverse curve — two curves in opposite directions ahead", "Sharp single curve", "S-bend with traffic signals"],
+                imageName: "sign_reverse_curve"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Sharp curve ahead — reduce speed significantly",
+                explanation: "A sharper-than-normal curve is ahead. Reduce speed well before reaching it. Sharp curves are a leading location for loss-of-control collisions on rural roads.",
+                choices: ["Gentle curve ahead", "Sharp curve ahead — reduce speed significantly", "Reverse curve ahead", "Road bends — 40 km/h advised"],
+                imageName: "sign_sharp_curve"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Low clearance bridge ahead — maximum height shown",
+                explanation: "The upcoming bridge or underpass has a maximum height restriction. If your vehicle exceeds the posted height, find an alternate route immediately.",
+                choices: ["Narrow bridge ahead", "Low clearance bridge ahead — maximum height shown", "Bridge weight limit", "Tunnel entrance ahead"],
+                imageName: "sign_underpass"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Hidden intersection ahead — a vehicle may pull out unexpectedly",
+                explanation: "A concealed intersection is ahead that may be difficult to see. Reduce speed and be prepared to brake for a vehicle pulling onto the road unexpectedly.",
+                choices: ["Four-way intersection ahead", "Hidden intersection ahead — a vehicle may pull out unexpectedly", "Unmarked crossroads ahead", "Side road joins from right"],
+                imageName: "sign_hidden_intersection"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Added lane ahead — joining traffic does not need to yield immediately",
+                explanation: "An additional lane is being added from a side road. Unlike a merge, vehicles joining via an added lane have their own lane and do not need to yield immediately.",
+                choices: ["Two lanes merging into one", "Added lane ahead — joining traffic does not need to yield immediately", "Passing lane begins", "Highway on-ramp ahead"],
+                imageName: "sign_added_lane"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Road ends ahead — barrier or dead end",
+                explanation: "The road ends ahead at a barrier, drop-off, or dead end. The checkerboard pattern is used to make the barrier highly visible at night and in poor visibility.",
+                choices: ["Road closed for construction", "Road ends ahead — barrier or dead end", "Railway crossing barrier ahead", "Construction zone begins"],
+                imageName: "sign_checkerboard"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Pavement ends — gravel or dirt road ahead",
+                explanation: "The paved road surface ends ahead. Reduce speed before the change as gravel requires significantly more stopping distance than pavement.",
+                choices: ["Road closed ahead", "Pavement ends — gravel or dirt road ahead", "Rough road surface ahead", "Construction zone begins"],
+                imageName: "sign_pavement_ends"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Road surface prone to icing — reduce speed",
+                explanation: "This section of road is prone to ice formation even when surrounding roads are clear. Common on bridges and shaded areas. Black ice can form here first.",
+                choices: ["Slippery when wet only", "Road surface prone to icing — reduce speed", "Winter tires required here", "Road closed in icy conditions"],
+                imageName: "sign_icing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Snowmobile crossing ahead — watch for snowmobiles in winter",
+                explanation: "Snowmobiles frequently cross this road during winter months. Watch for them especially at dawn and dusk when visibility is reduced.",
+                choices: ["Ski area ahead", "Snowmobile crossing ahead — watch for snowmobiles in winter", "Winter road conditions ahead", "ATVs permitted on road"],
+                imageName: "sign_snowmobile_crossing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Cattle crossing — livestock may be on or crossing the road",
+                explanation: "Livestock such as cattle may be on or crossing the road ahead. A cow on the road at night is nearly invisible. Slow down and be prepared to stop.",
+                choices: ["Animal crossing — deer and wildlife", "Cattle crossing — livestock may be on or crossing the road", "Farm equipment ahead", "Ranch entrance driveway"],
+                imageName: "sign_cattle_crossing"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Playground zone — 30 km/h from sunrise to sunset",
+                explanation: "Playground zones are active every day from sunrise to sunset, not just school hours. The speed limit drops to 30 km/h to protect children playing nearby.",
+                choices: ["School zone — on school days only", "Playground zone — 30 km/h from sunrise to sunset", "Park area — pedestrians present", "Children crossing — stop always"],
+                imageName: "sign_playground"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "School bus stop ahead — be prepared to stop",
+                explanation: "A school bus stop is ahead. You must stop when a school bus has its red lights flashing and stop arm extended, in both directions on undivided roads.",
+                choices: ["School zone — reduce to 30 km/h", "School bus stop ahead — be prepared to stop", "Bus terminal entrance", "Transit stop ahead"],
+                imageName: "sign_school_bus_stop"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Sharp curve ahead — follow the direction of the arrow",
+                explanation: "The road curves sharply in the direction shown. Multiple chevrons in a row indicate a very sharp or extended curve. Slow down significantly before reaching it.",
+                choices: ["Keep right of obstruction", "Sharp curve ahead — follow the direction of the arrow", "Lane merge — move in arrow direction", "Road closed — detour this direction"],
+                imageName: "sign_chevron"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Slow-moving vehicle — travels under 40 km/h",
+                explanation: "This orange triangle is mounted on the rear of vehicles that travel under 40 km/h such as farm equipment. Slow down and pass safely when it is clear.",
+                choices: ["Vehicle is turning right", "Slow-moving vehicle — travels under 40 km/h", "Vehicle is oversized or overwidth", "Vehicle has a mechanical problem"],
+                imageName: "sign_slow_moving_vehicle"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Hazard or drop-off close to the edge of the road",
+                explanation: "There is a hazard, barrier, or drop-off very close to the road edge ahead. Keep well away from the road edge — the shoulder may be soft or the drop sudden.",
+                choices: ["Road narrows ahead", "Hazard or drop-off close to the edge of the road", "Guardrail ends ahead", "Shoulder unsuitable for stopping"],
+                imageName: "sign_hazard_edge"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Oversize load vehicle operating on this road",
+                explanation: "An oversize or overdimensional vehicle is operating on this road. It may occupy more than one lane. Give it as much space as possible and do not attempt to pass.",
+                choices: ["Wide load — do not pass", "Oversize load vehicle operating on this road", "Road width restriction ahead", "Heavy truck route begins"],
+                imageName: "sign_overdimension"
+            ),
+
+            // MARK: Information
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Hospital nearby — follow these signs in an emergency",
+                explanation: "A hospital is located in the direction shown. Blue and white service signs are information signs and are not regulatory. Follow them in an emergency.",
+                choices: ["Ambulance station ahead", "Hospital nearby — follow these signs in an emergency", "First aid station only", "Medical clinic — not emergency"],
+                imageName: "sign_hospital"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Fuel available ahead or in the indicated direction",
+                explanation: "A gas station is available ahead or at the indicated exit. On Saskatchewan highways, gas stations can be over 100 km apart. Do not let your tank run low.",
+                choices: ["Rest area with services", "Fuel available ahead or in the indicated direction", "Propane available only", "Service centre — multiple services"],
+                imageName: "sign_gas_station"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Rest area with facilities ahead",
+                explanation: "A rest stop with washroom facilities is ahead. Fatigue is a leading cause of highway accidents in Saskatchewan. Stop and rest if you feel tired.",
+                choices: ["Picnic area ahead", "Rest area with facilities ahead", "Camping area nearby", "Information centre ahead"],
+                imageName: "sign_rest_area"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Food services available nearby",
+                explanation: "Food and dining services are available ahead or at a nearby exit. On rural Saskatchewan highways these signs give you advance notice before reaching the town.",
+                choices: ["Rest area with vending machines", "Food services available nearby", "Farm market ahead", "Grocery store at next exit"],
+                imageName: "sign_food"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Route number marker for this highway",
+                explanation: "This sign identifies the route number of the highway you are on. Green signs indicate provincial highways. Trans-Canada routes use a maple leaf shield.",
+                choices: ["Distance to next city", "Route number marker for this highway", "Road narrows — posted number", "Emergency mile marker"],
+                imageName: "sign_highway_marker"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Camping area or campground nearby",
+                explanation: "A campground or camping facility is available nearby. Saskatchewan has many provincial parks and campgrounds, especially common along highway corridors.",
+                choices: ["Picnic area ahead", "Camping area or campground nearby", "RV park with full hookups", "Wilderness area — no services"],
+                imageName: "sign_camping"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Upcoming community with available services",
+                explanation: "This advance sign shows you the services available in the next community so you can decide whether to exit. Services shown may include fuel, food, and lodging.",
+                choices: ["Town speed limit ahead", "Upcoming community with available services", "Highway junction ahead", "Tourist information centre"],
+                imageName: "sign_community"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Public telephone available nearby",
+                explanation: "A public telephone is available at or near this location. Less common now due to mobile phones, but still found at rest areas and remote highway locations.",
+                choices: ["Emergency phone — police line only", "Public telephone available nearby", "Cell service resumes ahead", "Information booth ahead"],
+                imageName: "sign_telephone"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Picnic area with facilities ahead",
+                explanation: "A picnic area with tables is ahead. Saskatchewan picnic areas are often beside rivers and lakes and are a great stop on long highway drives.",
+                choices: ["Camping area nearby", "Picnic area with facilities ahead", "Rest area — washrooms only", "Park entrance ahead"],
+                imageName: "sign_picnic"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Accommodation available nearby",
+                explanation: "Hotel, motel, or other lodging is available ahead or at a nearby exit. Look for these signs when approaching towns on long highway trips.",
+                choices: ["Rest area ahead", "Accommodation available nearby", "Campground with cabins", "Visitor information centre"],
+                imageName: "sign_accommodation"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Trailer and RV facilities available nearby",
+                explanation: "Facilities suitable for trailers and recreational vehicles are available nearby. This indicates the facility has space and hookups for larger vehicles.",
+                choices: ["Camping area ahead", "Trailer and RV facilities available nearby", "Commercial truck stop", "Heavy vehicle weigh scale"],
+                imageName: "sign_trailer"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Swimming area or beach nearby",
+                explanation: "A supervised swimming area or beach is nearby. Common near Saskatchewan lakes and provincial parks, particularly during summer months.",
+                choices: ["Water hazard ahead", "Swimming area or beach nearby", "Boat launch ahead", "Fishing area nearby"],
+                imageName: "sign_swimming"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Golf course located nearby",
+                explanation: "A golf course is nearby. Saskatchewan has over 250 golf courses and these signs are common on provincial highways throughout the province.",
+                choices: ["Recreation area ahead", "Golf course located nearby", "Country club — private", "Park with sports fields"],
+                imageName: "sign_golf"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Police station or detachment nearby",
+                explanation: "A police station is located in the direction shown. RCMP detachments serve most rural Saskatchewan communities. Follow these signs if you need police assistance.",
+                choices: ["Emergency services ahead", "Police station or detachment nearby", "Courthouse ahead", "Security checkpoint"],
+                imageName: "sign_police"
+            ),
+            RoadRule(
+                question: "What does this sign mean?",
+                answer: "Museum or historic site nearby",
+                explanation: "A museum or heritage site is located nearby. Saskatchewan has many historic museums along its highway corridors celebrating prairie and Indigenous history.",
+                choices: ["Art gallery ahead", "Museum or historic site nearby", "Tourist attraction — fee required", "Heritage building — no entry"],
+                imageName: "sign_museum"
             ),
         ]
         return category
