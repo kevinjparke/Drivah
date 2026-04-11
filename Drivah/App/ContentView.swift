@@ -34,9 +34,9 @@ struct ContentView: View {
                 }
                 .tag(Tab.home)
 
-            StudyView()
+            LearnView()
                 .tabItem {
-                    Label("Study", systemImage: "rectangle.stack.fill")
+                    Label("Learn", systemImage: "book.fill")
                 }
                 .tag(Tab.study)
 

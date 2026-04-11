@@ -17,7 +17,7 @@ struct OnboardingView: View {
     // Navigation stack — last item is the visible screen.
     // Tapping an answer appends; Back pops. Same concept as a browser history stack.
     @State private var stepStack: [OnboardingStep] = [.situation]
-    @State private var answers: [String: String] = [:]
+    @State var answers: [String: String] = [:]
     @State private var slideForward = true
     @State private var countrySearch = ""
 
