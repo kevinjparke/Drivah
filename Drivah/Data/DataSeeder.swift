@@ -11,8 +11,8 @@ import SwiftData
 // except it runs inside the app on first launch.
 struct DataSeeder {
 
-    // Bumped to v6 — Road Sign Meanings category now has all 74 image-based sign questions.
-    static let seededKey = "drivah_has_seeded_v6"
+    // Bumped to v7 — Road Signs and Road Sign Meanings merged into one category.
+    static let seededKey = "drivah_has_seeded_v7"
 
     static func seedIfNeeded(context: ModelContext) {
         guard !UserDefaults.standard.bool(forKey: seededKey) else { return }
@@ -43,7 +43,6 @@ struct DataSeeder {
             makeRightOfWay(),
             makeParking(),
             makeSaskatoonSpecific(),
-            makeRoadSignMeanings(),
             makeTrafficSignals(),
             makeDistractedDriving(),
             makeImpairedDriving(),
@@ -121,286 +120,7 @@ struct DataSeeder {
     // MARK: Road Signs
 
     private static func makeSigns() -> Category {
-        let category = Category(name: "Road Signs", icon: "exclamationmark.triangle.fill", colorHex: "#F39C12", order: 1)
-        category.rules = [
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Stop — come to a complete stop",
-                explanation: "The red octagon is universally reserved for STOP signs. You must come to a complete stop before the stop line, crosswalk, or intersection and proceed only when safe.",
-                choices: ["Yield to oncoming traffic", "Stop — come to a complete stop", "Do not enter this road", "Slow down ahead"],
-                imageName: "sign_stop"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Yield — slow down and give way",
-                explanation: "At a yield sign you must slow down and give the right of way to traffic already in the intersection. Stop completely if necessary.",
-                choices: ["Stop completely", "Yield — slow down and give way", "Merge with traffic", "Speed up to match traffic"],
-                imageName: "sign_yield"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Do not enter",
-                explanation: "You must not enter this road. This sign is commonly placed at exit ramps and on one-way streets to prevent drivers from going the wrong way.",
-                choices: ["Road closed ahead", "Do not enter", "No parking", "Wrong way — turn around"],
-                imageName: "sign_no_entry"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "No left turn permitted",
-                explanation: "Left turns are prohibited at this intersection. Look for time-restricted versions that only prohibit left turns during certain hours.",
-                choices: ["Left lane closed", "No left turn permitted", "One way to the left", "Merge left"],
-                imageName: "sign_no_left_turn"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "No U-turn permitted",
-                explanation: "U-turns are prohibited at this location. Even where not posted, U-turns are illegal wherever they create a hazard.",
-                choices: ["No left turn", "Roundabout ahead", "No U-turn permitted", "Keep right"],
-                imageName: "sign_no_u_turn"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "School zone — reduce speed to 30 km/h",
-                explanation: "The pentagon shape is unique to school zone signs. Speed reduces to 30 km/h when children are present, typically on school days.",
-                choices: ["Playground zone ahead", "School zone — reduce speed to 30 km/h", "Pedestrian crossing ahead", "Children crossing — stop"],
-                imageName: "sign_school_zone"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Railway crossing ahead",
-                explanation: "A railway track crosses the road ahead. Slow down, look and listen for trains in both directions before crossing.",
-                choices: ["Road narrows ahead", "Railway crossing ahead", "Level road surface", "Intersection ahead"],
-                imageName: "sign_railway_crossing"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Slippery road surface",
-                explanation: "The road surface may be slippery, especially when wet or icy. Reduce your speed and increase your following distance.",
-                choices: ["Curve ahead", "Slippery road surface", "Bumpy road ahead", "Steep hill — use low gear"],
-                imageName: "sign_slippery_road"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Pedestrian crosswalk ahead",
-                explanation: "A crosswalk is ahead. You must stop and yield to pedestrians who are in or entering the crosswalk.",
-                choices: ["Playground zone", "Pedestrian crosswalk ahead", "School zone ahead", "Bicycle crossing"],
-                imageName: "sign_pedestrian_crossing"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Road curves ahead — slow down",
-                explanation: "The road curves in the direction shown. Reduce your speed before entering the curve — braking mid-curve is dangerous.",
-                choices: ["Road curves ahead — slow down", "Winding road for several kilometres", "Sharp turn — use low gear", "Merge lane ahead"],
-                imageName: "sign_curve_ahead"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Animal crossing — watch for wildlife",
-                explanation: "Wild animals frequently cross this section of road. Reduce speed and scan the roadside, especially at dawn and dusk.",
-                choices: ["Farm equipment ahead", "Animal crossing — watch for wildlife", "Zoo nearby", "Cattle on road"],
-                imageName: "sign_animal_crossing"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Divided highway begins — keep right",
-                explanation: "The road ahead is divided by a median. Stay to the right of the median and watch for traffic entering from the left.",
-                choices: ["Two-way traffic ahead", "Divided highway begins — keep right", "Road merges ahead", "Lane ends"],
-                imageName: "sign_divided_highway_begins"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Pavement ends ahead",
-                explanation: "The paved surface ends ahead and the road becomes gravel or dirt. Reduce speed before the surface change as gravel requires more stopping distance.",
-                choices: ["Road closed ahead", "Pavement ends ahead", "Rough road surface", "Construction zone begins"],
-                imageName: "sign_pavement_ends"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "Traffic signals ahead",
-                explanation: "A set of traffic lights is ahead. Be prepared to stop. This sign is used where signals may not be visible until you are too close to stop safely.",
-                choices: ["Intersection ahead", "Traffic signals ahead", "Controlled railway crossing", "Emergency vehicle station"],
-                imageName: "sign_traffic_signal"
-            ),
-            RoadRule(
-                question: "What does this sign mean?",
-                answer: "No passing zone",
-                explanation: "You may not pass other vehicles in this zone. This sign is paired with a solid yellow centre line on the road surface.",
-                choices: ["Passing permitted here", "No passing zone", "Slow vehicle turnout", "Keep right of median"],
-                imageName: "sign_no_passing"
-            ),
-        ]
-        return category
-    }
-
-    // MARK: Right of Way
-
-    private static func makeRightOfWay() -> Category {
-        let category = Category(name: "Right of Way", icon: "arrow.triangle.branch", colorHex: "#27AE60", order: 2)
-        category.rules = [
-            RoadRule(
-                question: "At a four-way stop, who goes first?",
-                answer: "The driver who arrived first",
-                explanation: "At a four-way stop, the first vehicle to come to a complete stop goes first. If two vehicles arrive at the same time, the vehicle on the right has the right of way.",
-                choices: ["The driver on the left", "The driver who arrived first", "The driver going straight", "The largest vehicle"]
-            ),
-            RoadRule(
-                question: "When turning left at a green light, who has the right of way?",
-                answer: "Oncoming traffic going straight",
-                explanation: "A green light does not grant right of way when turning left. You must yield to oncoming vehicles going straight and to pedestrians crossing the street you are turning into.",
-                choices: ["You do, because the light is green", "Oncoming traffic going straight", "Pedestrians only", "Nobody -- it is first come first served"]
-            ),
-            RoadRule(
-                question: "Who has the right of way when a pedestrian is crossing at a marked crosswalk?",
-                answer: "The pedestrian",
-                explanation: "Pedestrians in a marked crosswalk always have the right of way. You must stop and wait until they have completely crossed the lane you are driving in.",
-                choices: ["The driver", "The pedestrian", "Whoever arrived first", "The driver if no traffic light is present"]
-            ),
-            RoadRule(
-                question: "When merging onto a highway, who has the right of way?",
-                answer: "Traffic already on the highway",
-                explanation: "Vehicles on the highway have the right of way. You must adjust your speed on the acceleration lane to safely merge into a gap -- not force other drivers to move over.",
-                choices: ["The merging vehicle", "Traffic already on the highway", "The faster vehicle", "The vehicle on the right"]
-            ),
-            RoadRule(
-                question: "At an uncontrolled intersection, who has the right of way?",
-                answer: "The vehicle on the right",
-                explanation: "At an intersection with no signs or signals, yield to the vehicle approaching from your right. If you arrive at the same time, the vehicle on the right goes first.",
-                choices: ["The vehicle on the left", "The vehicle on the right", "The vehicle going straight", "The first vehicle to arrive"]
-            ),
-            RoadRule(
-                question: "When entering a provincial highway from any other road, who has the right of way?",
-                answer: "Vehicles on the provincial highway",
-                explanation: "When entering a provincial highway from any other road, you must yield the right of way to any vehicles travelling on the provincial highway and to any pedestrian closely approaching the intersection.",
-                choices: ["The vehicle entering the highway", "Vehicles on the provincial highway", "The faster vehicle", "Whoever signals first"]
-            ),
-            RoadRule(
-                question: "In a roundabout, who must yield?",
-                answer: "Traffic entering the roundabout must yield to traffic already in it",
-                explanation: "In a roundabout, traffic entering must yield to traffic already circulating inside. The vehicle on the right (inside the roundabout) has priority over vehicles entering.",
-                choices: ["Traffic in the roundabout must yield to entering traffic", "Traffic entering the roundabout must yield to traffic already in it", "The larger vehicle always yields", "Whoever arrives first has priority"]
-            ),
-            RoadRule(
-                question: "At an intersection with a yield sign, what must you do?",
-                answer: "Reduce speed and yield to any approaching traffic; stop if necessary",
-                explanation: "A yield sign means you must reduce speed when approaching an intersection, give right of way, and stop if necessary if any other traffic is in or closely approaching the intersection.",
-                choices: ["Come to a full stop before proceeding", "Reduce speed and yield to any approaching traffic; stop if necessary", "Proceed if no vehicle is directly in front of you", "Slow to 30 km/h and continue"]
-            ),
-        ]
-        return category
-    }
-
-    // MARK: Parking
-
-    private static func makeParking() -> Category {
-        let category = Category(name: "Parking Rules", icon: "parkingsign.circle.fill", colorHex: "#2980B9", order: 3)
-        category.rules = [
-            RoadRule(
-                question: "How far from a fire hydrant must you park in Saskatchewan?",
-                answer: "3 metres (10 feet)",
-                explanation: "You must leave at least 3 metres clear on either side of a fire hydrant. Blocking a hydrant can delay emergency response and carries a significant fine.",
-                choices: ["1 metre", "3 metres (10 feet)", "5 metres", "10 metres"]
-            ),
-            RoadRule(
-                question: "How far from an intersection must you park?",
-                answer: "5 metres",
-                explanation: "You must not park within 5 metres of an intersection. This keeps sightlines clear for drivers and pedestrians at corners.",
-                choices: ["3 metres", "5 metres", "7 metres", "10 metres"]
-            ),
-            RoadRule(
-                question: "What does a yellow curb indicate?",
-                answer: "No parking",
-                explanation: "A yellow-painted curb means no parking at any time. It is often used in front of fire stations, bus stops, and loading zones.",
-                choices: ["Short-term parking only", "Loading zone", "No parking", "Permit parking"]
-            ),
-            RoadRule(
-                question: "When parking on a hill facing downhill, which way should you turn your wheels?",
-                answer: "Toward the curb",
-                explanation: "When parked facing downhill, turn your wheels toward the curb. If the brakes fail, the curb stops the car from rolling into traffic.",
-                choices: ["Away from the curb", "Toward the curb", "Straight ahead", "It does not matter"]
-            ),
-            RoadRule(
-                question: "Can you park in front of a driveway?",
-                answer: "No",
-                explanation: "Parking in front of a driveway is illegal in Saskatchewan as it blocks access for vehicles and emergency services.",
-                choices: ["Yes, briefly", "Yes, if it is your own driveway", "No", "Yes, for up to 30 minutes"]
-            ),
-            RoadRule(
-                question: "How far from a stop sign must you stay when parking on a rural road or highway at night?",
-                answer: "30 metres",
-                explanation: "When stopping on a rural road or highway you must be 30 m (98 ft.) away from any vehicle stopped on the opposite side. Vehicles stopped at night must be marked with flares, hazard lights or reflectors.",
-                choices: ["10 metres", "20 metres", "30 metres", "50 metres"]
-            ),
-            RoadRule(
-                question: "When parking on a hill facing uphill with a curb, which way should you turn your wheels?",
-                answer: "Away from the curb",
-                explanation: "When parked facing uphill with a curb, turn your wheels away from the curb. If the brakes fail, the front tire will catch the curb and prevent the car from rolling back into traffic.",
-                choices: ["Away from the curb", "Toward the curb", "Straight ahead", "It does not matter"]
-            ),
-            RoadRule(
-                question: "What must vehicles stopped on rural roads or highways at night display?",
-                answer: "Flares, hazard lights or reflectors",
-                explanation: "Vehicles stopped on rural roads or highways at night must be marked with flares, hazard lights or reflectors to warn approaching traffic of the obstruction.",
-                choices: ["Only headlights", "Flares, hazard lights or reflectors", "A flag or sign", "High-beam headlights"]
-            ),
-        ]
-        return category
-    }
-
-    // MARK: Saskatoon Specific
-
-    private static func makeSaskatoonSpecific() -> Category {
-        let category = Category(name: "Saskatoon Rules", icon: "mappin.circle.fill", colorHex: "#8E44AD", order: 4)
-        category.rules = [
-            RoadRule(
-                question: "What is the speed limit on Circle Drive (the ring road) in Saskatoon?",
-                answer: "80 km/h",
-                explanation: "Circle Drive is Saskatoon's ring road and has a posted speed limit of 80 km/h. Some sections may be reduced near intersections or construction zones.",
-                choices: ["60 km/h", "70 km/h", "80 km/h", "100 km/h"],
-                isSaskatoonSpecific: true
-            ),
-            RoadRule(
-                question: "What is the speed limit on College Drive in Saskatoon?",
-                answer: "60 km/h",
-                explanation: "College Drive is a major arterial road in Saskatoon with a posted limit of 60 km/h. It connects the University of Saskatchewan area to the west side of the city.",
-                choices: ["50 km/h", "60 km/h", "70 km/h", "80 km/h"],
-                isSaskatoonSpecific: true
-            ),
-            RoadRule(
-                question: "Are cyclists allowed to ride on sidewalks in Saskatoon?",
-                answer: "Only if under 14 years old",
-                explanation: "In Saskatoon, cyclists aged 14 and over must ride on the road, not the sidewalk. Those under 14 may use sidewalks. Cyclists must yield to pedestrians at all times.",
-                choices: ["Yes, always", "No, never", "Only if under 14 years old", "Only on residential streets"],
-                isSaskatoonSpecific: true
-            ),
-            RoadRule(
-                question: "What must you do when a Saskatoon Transit bus signals to re-enter traffic?",
-                answer: "Yield to the bus",
-                explanation: "Under Saskatchewan law, drivers must yield to a transit bus that is signalling to pull out from a bus stop. This applies when the speed limit is 60 km/h or less.",
-                choices: ["Maintain your speed", "Yield to the bus", "Flash your lights", "Change lanes if possible"],
-                isSaskatoonSpecific: true
-            ),
-            RoadRule(
-                question: "When are winter tires recommended in Saskatchewan?",
-                answer: "October 1 to April 30",
-                explanation: "SGI strongly recommends winter tires from October 1 to April 30. While not legally mandatory province-wide, some roads and bridges may be restricted during extreme weather.",
-                choices: ["December 1 to February 28", "November 1 to March 31", "October 1 to April 30", "Only during snowfall"],
-                isSaskatoonSpecific: true
-            ),
-            RoadRule(
-                question: "On which months do most collisions occur in Saskatchewan?",
-                answer: "November and December",
-                explanation: "November and December usually have the highest total number of collisions in Saskatchewan, corresponding with the onset of winter driving conditions.",
-                choices: ["January and February", "March and April", "November and December", "August and September"],
-                isSaskatoonSpecific: false
-            ),
-        ]
-        return category
-    }
-
-    // MARK: Road Sign Meanings
-
-    private static func makeRoadSignMeanings() -> Category {
-        let category = Category(name: "Road Sign Meanings", icon: "signpost.right.fill", colorHex: "#D35400", order: 5)
+        let category = Category(name: "Road Signs", icon: "signpost.right.fill", colorHex: "#F39C12", order: 1)
         category.rules = [
 
             // MARK: Regulatory
@@ -939,6 +659,171 @@ struct DataSeeder {
                 explanation: "A museum or heritage site is located nearby. Saskatchewan has many historic museums along its highway corridors celebrating prairie and Indigenous history.",
                 choices: ["Art gallery ahead", "Museum or historic site nearby", "Tourist attraction — fee required", "Heritage building — no entry"],
                 imageName: "sign_museum"
+            ),
+        ]
+        return category
+    }
+
+    // MARK: Right of Way
+
+    private static func makeRightOfWay() -> Category {
+        let category = Category(name: "Right of Way", icon: "arrow.triangle.branch", colorHex: "#27AE60", order: 2)
+        category.rules = [
+            RoadRule(
+                question: "At a four-way stop, who goes first?",
+                answer: "The driver who arrived first",
+                explanation: "At a four-way stop, the first vehicle to come to a complete stop goes first. If two vehicles arrive at the same time, the vehicle on the right has the right of way.",
+                choices: ["The driver on the left", "The driver who arrived first", "The driver going straight", "The largest vehicle"]
+            ),
+            RoadRule(
+                question: "When turning left at a green light, who has the right of way?",
+                answer: "Oncoming traffic going straight",
+                explanation: "A green light does not grant right of way when turning left. You must yield to oncoming vehicles going straight and to pedestrians crossing the street you are turning into.",
+                choices: ["You do, because the light is green", "Oncoming traffic going straight", "Pedestrians only", "Nobody -- it is first come first served"]
+            ),
+            RoadRule(
+                question: "Who has the right of way when a pedestrian is crossing at a marked crosswalk?",
+                answer: "The pedestrian",
+                explanation: "Pedestrians in a marked crosswalk always have the right of way. You must stop and wait until they have completely crossed the lane you are driving in.",
+                choices: ["The driver", "The pedestrian", "Whoever arrived first", "The driver if no traffic light is present"]
+            ),
+            RoadRule(
+                question: "When merging onto a highway, who has the right of way?",
+                answer: "Traffic already on the highway",
+                explanation: "Vehicles on the highway have the right of way. You must adjust your speed on the acceleration lane to safely merge into a gap -- not force other drivers to move over.",
+                choices: ["The merging vehicle", "Traffic already on the highway", "The faster vehicle", "The vehicle on the right"]
+            ),
+            RoadRule(
+                question: "At an uncontrolled intersection, who has the right of way?",
+                answer: "The vehicle on the right",
+                explanation: "At an intersection with no signs or signals, yield to the vehicle approaching from your right. If you arrive at the same time, the vehicle on the right goes first.",
+                choices: ["The vehicle on the left", "The vehicle on the right", "The vehicle going straight", "The first vehicle to arrive"]
+            ),
+            RoadRule(
+                question: "When entering a provincial highway from any other road, who has the right of way?",
+                answer: "Vehicles on the provincial highway",
+                explanation: "When entering a provincial highway from any other road, you must yield the right of way to any vehicles travelling on the provincial highway and to any pedestrian closely approaching the intersection.",
+                choices: ["The vehicle entering the highway", "Vehicles on the provincial highway", "The faster vehicle", "Whoever signals first"]
+            ),
+            RoadRule(
+                question: "In a roundabout, who must yield?",
+                answer: "Traffic entering the roundabout must yield to traffic already in it",
+                explanation: "In a roundabout, traffic entering must yield to traffic already circulating inside. The vehicle on the right (inside the roundabout) has priority over vehicles entering.",
+                choices: ["Traffic in the roundabout must yield to entering traffic", "Traffic entering the roundabout must yield to traffic already in it", "The larger vehicle always yields", "Whoever arrives first has priority"]
+            ),
+            RoadRule(
+                question: "At an intersection with a yield sign, what must you do?",
+                answer: "Reduce speed and yield to any approaching traffic; stop if necessary",
+                explanation: "A yield sign means you must reduce speed when approaching an intersection, give right of way, and stop if necessary if any other traffic is in or closely approaching the intersection.",
+                choices: ["Come to a full stop before proceeding", "Reduce speed and yield to any approaching traffic; stop if necessary", "Proceed if no vehicle is directly in front of you", "Slow to 30 km/h and continue"]
+            ),
+        ]
+        return category
+    }
+
+    // MARK: Parking
+
+    private static func makeParking() -> Category {
+        let category = Category(name: "Parking Rules", icon: "parkingsign.circle.fill", colorHex: "#2980B9", order: 3)
+        category.rules = [
+            RoadRule(
+                question: "How far from a fire hydrant must you park in Saskatchewan?",
+                answer: "3 metres (10 feet)",
+                explanation: "You must leave at least 3 metres clear on either side of a fire hydrant. Blocking a hydrant can delay emergency response and carries a significant fine.",
+                choices: ["1 metre", "3 metres (10 feet)", "5 metres", "10 metres"]
+            ),
+            RoadRule(
+                question: "How far from an intersection must you park?",
+                answer: "5 metres",
+                explanation: "You must not park within 5 metres of an intersection. This keeps sightlines clear for drivers and pedestrians at corners.",
+                choices: ["3 metres", "5 metres", "7 metres", "10 metres"]
+            ),
+            RoadRule(
+                question: "What does a yellow curb indicate?",
+                answer: "No parking",
+                explanation: "A yellow-painted curb means no parking at any time. It is often used in front of fire stations, bus stops, and loading zones.",
+                choices: ["Short-term parking only", "Loading zone", "No parking", "Permit parking"]
+            ),
+            RoadRule(
+                question: "When parking on a hill facing downhill, which way should you turn your wheels?",
+                answer: "Toward the curb",
+                explanation: "When parked facing downhill, turn your wheels toward the curb. If the brakes fail, the curb stops the car from rolling into traffic.",
+                choices: ["Away from the curb", "Toward the curb", "Straight ahead", "It does not matter"]
+            ),
+            RoadRule(
+                question: "Can you park in front of a driveway?",
+                answer: "No",
+                explanation: "Parking in front of a driveway is illegal in Saskatchewan as it blocks access for vehicles and emergency services.",
+                choices: ["Yes, briefly", "Yes, if it is your own driveway", "No", "Yes, for up to 30 minutes"]
+            ),
+            RoadRule(
+                question: "How far from a stop sign must you stay when parking on a rural road or highway at night?",
+                answer: "30 metres",
+                explanation: "When stopping on a rural road or highway you must be 30 m (98 ft.) away from any vehicle stopped on the opposite side. Vehicles stopped at night must be marked with flares, hazard lights or reflectors.",
+                choices: ["10 metres", "20 metres", "30 metres", "50 metres"]
+            ),
+            RoadRule(
+                question: "When parking on a hill facing uphill with a curb, which way should you turn your wheels?",
+                answer: "Away from the curb",
+                explanation: "When parked facing uphill with a curb, turn your wheels away from the curb. If the brakes fail, the front tire will catch the curb and prevent the car from rolling back into traffic.",
+                choices: ["Away from the curb", "Toward the curb", "Straight ahead", "It does not matter"]
+            ),
+            RoadRule(
+                question: "What must vehicles stopped on rural roads or highways at night display?",
+                answer: "Flares, hazard lights or reflectors",
+                explanation: "Vehicles stopped on rural roads or highways at night must be marked with flares, hazard lights or reflectors to warn approaching traffic of the obstruction.",
+                choices: ["Only headlights", "Flares, hazard lights or reflectors", "A flag or sign", "High-beam headlights"]
+            ),
+        ]
+        return category
+    }
+
+    // MARK: Saskatoon Specific
+
+    private static func makeSaskatoonSpecific() -> Category {
+        let category = Category(name: "Saskatoon Rules", icon: "mappin.circle.fill", colorHex: "#8E44AD", order: 4)
+        category.rules = [
+            RoadRule(
+                question: "What is the speed limit on Circle Drive (the ring road) in Saskatoon?",
+                answer: "80 km/h",
+                explanation: "Circle Drive is Saskatoon's ring road and has a posted speed limit of 80 km/h. Some sections may be reduced near intersections or construction zones.",
+                choices: ["60 km/h", "70 km/h", "80 km/h", "100 km/h"],
+                isSaskatoonSpecific: true
+            ),
+            RoadRule(
+                question: "What is the speed limit on College Drive in Saskatoon?",
+                answer: "60 km/h",
+                explanation: "College Drive is a major arterial road in Saskatoon with a posted limit of 60 km/h. It connects the University of Saskatchewan area to the west side of the city.",
+                choices: ["50 km/h", "60 km/h", "70 km/h", "80 km/h"],
+                isSaskatoonSpecific: true
+            ),
+            RoadRule(
+                question: "Are cyclists allowed to ride on sidewalks in Saskatoon?",
+                answer: "Only if under 14 years old",
+                explanation: "In Saskatoon, cyclists aged 14 and over must ride on the road, not the sidewalk. Those under 14 may use sidewalks. Cyclists must yield to pedestrians at all times.",
+                choices: ["Yes, always", "No, never", "Only if under 14 years old", "Only on residential streets"],
+                isSaskatoonSpecific: true
+            ),
+            RoadRule(
+                question: "What must you do when a Saskatoon Transit bus signals to re-enter traffic?",
+                answer: "Yield to the bus",
+                explanation: "Under Saskatchewan law, drivers must yield to a transit bus that is signalling to pull out from a bus stop. This applies when the speed limit is 60 km/h or less.",
+                choices: ["Maintain your speed", "Yield to the bus", "Flash your lights", "Change lanes if possible"],
+                isSaskatoonSpecific: true
+            ),
+            RoadRule(
+                question: "When are winter tires recommended in Saskatchewan?",
+                answer: "October 1 to April 30",
+                explanation: "SGI strongly recommends winter tires from October 1 to April 30. While not legally mandatory province-wide, some roads and bridges may be restricted during extreme weather.",
+                choices: ["December 1 to February 28", "November 1 to March 31", "October 1 to April 30", "Only during snowfall"],
+                isSaskatoonSpecific: true
+            ),
+            RoadRule(
+                question: "On which months do most collisions occur in Saskatchewan?",
+                answer: "November and December",
+                explanation: "November and December usually have the highest total number of collisions in Saskatchewan, corresponding with the onset of winter driving conditions.",
+                choices: ["January and February", "March and April", "November and December", "August and September"],
+                isSaskatoonSpecific: false
             ),
         ]
         return category
