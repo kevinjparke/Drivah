@@ -12,20 +12,53 @@ import SwiftUI
 // button can pop back to the previous question — same idea as a browser's
 // history stack or React Router's useNavigate(-1).
 enum OnboardingStep: Hashable {
-    case situation      // Q1: first-time / Canadian transfer / international / upgrade
-    case age            // Q2a: under 16 / 16-17 / 18+
-    case vehicleType    // Q3a: car / motorcycle / commercial
-    case canadianValid  // Q2b: license valid or expired
-    case intlOrigin     // Q2c: USA / reciprocal country / other
-    case skResidency    // Q3c: < 90 days / > 90 days in SK
-    case upgradeType    // Q2d: motorcycle / commercial
-    case result         // Final screen — shows the recommendation
+    case situation          // Q1: first-time / Canadian transfer / international / upgrade
+    case age                // Q2a: under 16 / 16-17 / 18+
+    case vehicleType        // Q3a: car / motorcycle / commercial
+    case canadianValid      // Q2b: license valid or expired
+    case intlOrigin         // Q2c: USA / reciprocal country / other
+    case drivingExperience  // Q3c: years of driving experience
+    case skResidency        // Q4c: < 90 days / > 90 days in SK (reciprocal only)
+    case upgradeType        // Q2d: motorcycle / commercial
+    case result             // Final screen — shows the recommendation
 }
 
-// MARK: - Answer keys (used as dictionary keys in the answers dict)
-
-private extension OnboardingStep {
-    var key: String { String(describing: self) }
+// MARK: - Routing
+//
+// All branching logic lives in one pure function.
+// Previously each answer card carried its own hardcoded `next` step, which
+// broke as soon as a step needed to know *two* prior answers to decide where
+// to go (e.g. drivingExperience → residency for reciprocal, result for others).
+// Centralising here means the questionnaire's logic is readable in one place.
+private func nextStep(from step: OnboardingStep, answer: String, answers: [String: String]) -> OnboardingStep {
+    switch step {
+    case .situation:
+        switch answer {
+        case "new":            return .age
+        case "canadian":       return .canadianValid
+        case "international":  return .intlOrigin
+        case "upgrade":        return .upgradeType
+        default:               return .result
+        }
+    case .age:
+        return answer == "under16" ? .result : .vehicleType
+    case .vehicleType:
+        return .result
+    case .canadianValid:
+        return .result
+    case .intlOrigin:
+        return .drivingExperience   // always ask experience before branching
+    case .drivingExperience:
+        // Reciprocal-country drivers still need to answer the residency question.
+        // Non-reciprocal drivers go straight to their result.
+        return answers["intlOrigin"] == "other" ? .result : .skResidency
+    case .skResidency:
+        return .result
+    case .upgradeType:
+        return .result
+    case .result:
+        return .result
+    }
 }
 
 // MARK: - Recommendation model
@@ -34,14 +67,14 @@ private extension OnboardingStep {
 // result screen. Computed from the user's answers by a pure function —
 // no side effects, which makes it easy to test in isolation.
 struct LicenseRecommendation {
-    let headline: String        // "You're eligible for the GDL Program"
-    let licenseClass: String    // "Class 7 Learner"
-    let icon: String            // SF Symbol name
+    let headline: String
+    let licenseClass: String
+    let icon: String
     let accentColor: Color
     let summary: String
-    let steps: [String]         // Ordered list of what to do next
-    let restrictions: [String]  // Key restrictions during the process
-    let timeline: String?       // Rough timeline, nil if not applicable
+    let steps: [String]
+    let restrictions: [String]
+    let timeline: String?
 }
 
 // MARK: - Main view
@@ -61,10 +94,7 @@ struct OnboardingView: View {
     @State private var stepStack: [OnboardingStep] = [.situation]
 
     // Stores the user's answer to each question, keyed by step name.
-    // e.g. ["situation": "new", "age": "16-17", "vehicleType": "car"]
-    // A dictionary of strings is intentionally simple — we don't need
-    // a complex model here because the recommendation function is the
-    // only consumer of this data.
+    // e.g. ["situation": "international", "intlOrigin": "other", "drivingExperience": "over10"]
     @State private var answers: [String: String] = [:]
 
     // Controls slide direction so forward feels like moving right → left
@@ -82,14 +112,14 @@ struct OnboardingView: View {
             // The `id:` modifier is the key to making transitions work here.
             // When `currentStep` changes, SwiftUI sees a *different* view
             // (because its ID changed) and runs the insert/remove transition.
-            // Without `id:`, SwiftUI would try to diff and update the same
-            // view in place — no animation would play.
+            // Without `id:`, SwiftUI would diff and update the same view in
+            // place — no animation would play.
             Group {
                 switch currentStep {
                 case .situation:
                     questionView(
                         question: "What best describes your situation?",
-                        subtitle: "We'll find the right Saskatchewan license path for you.",
+                        subtitle: "We'll find the right Saskatchewan licence path for you.",
                         options: situationOptions
                     )
                 case .age:
@@ -101,20 +131,26 @@ struct OnboardingView: View {
                 case .vehicleType:
                     questionView(
                         question: "What do you want to drive?",
-                        subtitle: "Different vehicles require different license classes.",
+                        subtitle: "Different vehicles require different licence classes.",
                         options: vehicleOptions
                     )
                 case .canadianValid:
                     questionView(
-                        question: "Is your current license valid?",
+                        question: "Is your current licence valid?",
                         subtitle: "This affects whether you can transfer directly.",
                         options: canadianValidOptions
                     )
                 case .intlOrigin:
                     questionView(
-                        question: "Where is your license from?",
+                        question: "Where is your licence from?",
                         subtitle: "Saskatchewan has reciprocal agreements with many countries.",
                         options: intlOriginOptions
+                    )
+                case .drivingExperience:
+                    questionView(
+                        question: "How many years have you been driving?",
+                        subtitle: "Your experience level affects your licensing options.",
+                        options: drivingExperienceOptions
                     )
                 case .skResidency:
                     questionView(
@@ -161,7 +197,6 @@ struct OnboardingView: View {
 
             Spacer()
 
-            // Progress dots — one per step taken plus the current step
             HStack(spacing: 5) {
                 ForEach(0..<totalSteps, id: \.self) { i in
                     Circle()
@@ -183,16 +218,10 @@ struct OnboardingView: View {
         .padding(.vertical, 14)
     }
 
-    // Total dot count: 3 for most paths (question → question → result)
-    // We use 4 to cover the longest path (situation → age → vehicle → result)
-    private var totalSteps: Int { 4 }
+    private var totalSteps: Int { 5 }
 
     // MARK: - Question screen builder
-    //
-    // Rather than writing a separate struct for each question, we use a single
-    // factory function that takes data and returns a consistent layout.
-    // This is the SwiftUI equivalent of a generic React component:
-    //   <QuestionScreen question={q} options={opts} onSelect={handler} />
+
     @ViewBuilder
     private func questionView(
         question: String,
@@ -201,7 +230,6 @@ struct OnboardingView: View {
     ) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                // Header
                 VStack(alignment: .leading, spacing: 8) {
                     Text(question)
                         .font(.title2)
@@ -213,7 +241,6 @@ struct OnboardingView: View {
                 .padding(.horizontal)
                 .padding(.top, 8)
 
-                // Option cards
                 VStack(spacing: 12) {
                     ForEach(options) { option in
                         optionCard(option)
@@ -229,7 +256,7 @@ struct OnboardingView: View {
 
     private func optionCard(_ option: OptionItem) -> some View {
         Button {
-            handleAnswer(option.value, next: option.next)
+            handleAnswer(option.value)
         } label: {
             HStack(spacing: 16) {
                 ZStack {
@@ -238,7 +265,7 @@ struct OnboardingView: View {
                         .frame(width: 52, height: 52)
                     Image(systemName: option.icon)
                         .font(.title3)
-                        .foregroundStyle(.accentColor)
+                        .foregroundStyle(Color.accentColor)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -273,7 +300,6 @@ struct OnboardingView: View {
 
         ScrollView {
             VStack(spacing: 24) {
-                // Icon + headline
                 VStack(spacing: 14) {
                     ZStack {
                         Circle()
@@ -302,7 +328,6 @@ struct OnboardingView: View {
                 }
                 .padding(.top, 8)
 
-                // Summary
                 Text(rec.summary)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -323,7 +348,6 @@ struct OnboardingView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
 
-                // Steps
                 infoCard(
                     title: "Your next steps",
                     icon: "list.number",
@@ -331,7 +355,6 @@ struct OnboardingView: View {
                     items: rec.steps
                 )
 
-                // Restrictions
                 if !rec.restrictions.isEmpty {
                     infoCard(
                         title: "Key restrictions",
@@ -341,7 +364,6 @@ struct OnboardingView: View {
                     )
                 }
 
-                // CTA
                 Button {
                     hasCompletedOnboarding = true
                 } label: {
@@ -392,11 +414,12 @@ struct OnboardingView: View {
         .padding(.horizontal)
     }
 
-    // MARK: - Navigation logic
+    // MARK: - Navigation
 
-    private func handleAnswer(_ value: String, next: OnboardingStep) {
+    private func handleAnswer(_ value: String) {
         answers[currentStep.key] = value
         slideForward = true
+        let next = nextStep(from: currentStep, answer: value, answers: answers)
         withAnimation {
             stepStack.append(next)
         }
@@ -406,24 +429,26 @@ struct OnboardingView: View {
         guard stepStack.count > 1 else { return }
         slideForward = false
         withAnimation {
-            stepStack.removeLast()
+            _ = stepStack.removeLast()
         }
     }
 
-    // MARK: - Recommendation (pure function, no mutation)
+    // MARK: - Recommendation
     //
-    // This derives the result entirely from `answers` — no stored state.
-    // In Swift this is a computed property. In React terms, think of it as
-    // a selector (like a Redux selector or a useMemo with answers as the dep).
-    // Pure functions are easy to test: same input → same output, every time.
+    // Pure computed property — derives a result from `answers` with no mutation.
+    // Same input always produces the same output, making this easy to reason
+    // about and straightforward to unit test later.
     private var recommendation: LicenseRecommendation {
         let situation  = answers["situation"] ?? ""
         let age        = answers["age"] ?? ""
         let vehicle    = answers["vehicleType"] ?? ""
         let canValid   = answers["canadianValid"] ?? ""
         let intlOrigin = answers["intlOrigin"] ?? ""
+        let experience = answers["drivingExperience"] ?? ""
         let residency  = answers["skResidency"] ?? ""
         let upgrade    = answers["upgradeType"] ?? ""
+
+        let isExperienced = experience == "5to10" || experience == "over10"
 
         switch situation {
 
@@ -504,13 +529,13 @@ struct OnboardingView: View {
                         : "Commercial classes require you to be at least 18 years old AND hold a full Class 5. Start the GDL program now and you'll be ready when you turn 18.",
                     steps: [
                         "Complete the GDL program to earn your full Class 5 (minimum 27 months)",
-                        "Choose your commercial class: Class 4 (taxis/buses up to 24 passengers), Class 3 (multi-axle trucks), Class 2 (large buses), or Class 1 (semi-trailers)",
+                        "Choose your class: Class 4 (taxis/buses ≤24 passengers), Class 3 (multi-axle trucks), Class 2 (large buses), Class 1 (semi-trailers)",
                         "Class 1 requires mandatory entry-level training (121.5 hours)",
-                        "Pass the relevant knowledge test and road test for your chosen class"
+                        "Pass the knowledge test and road test for your chosen class"
                     ],
                     restrictions: [
                         "Must be at least 18 years old for all commercial classes",
-                        "Must hold a full Class 5 (not GDL) before applying for commercial classes",
+                        "Must hold a full Class 5 (not GDL novice) before applying for commercial classes",
                         "Class 1 entry-level training is mandatory — no exemptions"
                     ],
                     timeline: "27+ months to Class 5, then commercial training varies by class"
@@ -528,13 +553,13 @@ struct OnboardingView: View {
                     summary: "Canadian provinces have inter-provincial reciprocity. If your licence is valid, SGI will generally waive the road test and credit your existing driving history.",
                     steps: [
                         "Transfer within 90 days of becoming a Saskatchewan resident",
-                        "Visit an SGI motor licence issuer with your current licence, proof of identity, and proof of Saskatchewan residency",
+                        "Visit an SGI motor licence issuer with your current licence, proof of identity, and proof of SK residency",
                         "A vision test is required",
                         "A knowledge test may be required depending on your home province",
                         "Obtain your Saskatchewan licence — your driving record transfers with you"
                     ],
                     restrictions: [
-                        "Must transfer within 90 days of establishing residency in Saskatchewan",
+                        "Must transfer within 90 days of establishing residency",
                         "Your driving record (demerits, suspensions) will follow you"
                     ],
                     timeline: "Can be done in a single visit to an SGI issuer"
@@ -545,9 +570,9 @@ struct OnboardingView: View {
                     licenseClass: "Knowledge Test + Road Test",
                     icon: "exclamationmark.circle.fill",
                     accentColor: .orange,
-                    summary: "Because your licence is expired, you may not be eligible for a direct transfer. SGI may require you to pass a knowledge test and road test before issuing a Saskatchewan licence.",
+                    summary: "Because your licence is expired, you may not be eligible for a direct transfer. SGI may require you to pass a knowledge test and road test.",
                     steps: [
-                        "Visit an SGI motor licence issuer to confirm what tests are required for your situation",
+                        "Visit an SGI motor licence issuer to confirm what tests are required",
                         "Study the SGI Driver's Handbook and pass the knowledge test",
                         "Pass the Class 5 road test",
                         "Obtain your Saskatchewan Class 5 licence"
@@ -563,39 +588,64 @@ struct OnboardingView: View {
         // ── International transfer ─────────────────────────────────────────
         case "international":
             if intlOrigin == "other" {
-                return LicenseRecommendation(
-                    headline: "GDL Program Required",
-                    licenseClass: "Class 7 Learner → Class 5 Full",
-                    icon: "globe.americas.fill",
-                    accentColor: .blue,
-                    summary: "Saskatchewan does not have a reciprocal licence exchange agreement with your home country. You will need to enter the GDL program and earn your licence from scratch.",
-                    steps: [
-                        "Pass the knowledge test and signs test at an SGI motor licence issuer",
-                        "Hold your Class 7 Learner licence for at least 9 months",
-                        "Pass the Class 5 road test (Novice 1)",
-                        "Drive incident-free for 6 months (Novice 1), then 12 months (Novice 2) for full Class 5"
-                    ],
-                    restrictions: [
-                        "Your foreign driving experience does not exempt you from GDL stages",
-                        "Zero blood alcohol and drug content throughout GDL",
-                        "Supervising driver required at all times during Class 7 stage"
-                    ],
-                    timeline: "Minimum 27 months from learner to full Class 5"
-                )
+                // Non-reciprocal country — experience changes the messaging
+                if isExperienced {
+                    return LicenseRecommendation(
+                        headline: "Speak to SGI First",
+                        licenseClass: "Experienced Driver Assessment",
+                        icon: "person.badge.clock.fill",
+                        accentColor: .teal,
+                        summary: "Saskatchewan's standard requirement for non-reciprocal countries is the GDL program. However, with \(experienceLabel(experience)) of driving experience, it's worth speaking with an SGI motor licence issuer before assuming you need to start from scratch — bring your full driving record from your home country.",
+                        steps: [
+                            "Contact or visit an SGI motor licence issuer to discuss your specific situation before starting",
+                            "Bring your current foreign licence and a certified driving record (abstract) from your home country",
+                            "If GDL is required: pass the knowledge test and signs test to get your Class 7 Learner",
+                            "Your experience will help you progress through the stages — many experienced drivers pass road tests on their first attempt",
+                            "Hold Class 7 for 9 months minimum, then pass the Class 5 road test"
+                        ],
+                        restrictions: [
+                            "Saskatchewan does not have a formal 'experienced driver' bypass for non-reciprocal countries",
+                            "GDL restrictions apply even if you have many years of experience abroad",
+                            "Zero blood alcohol and drug content required throughout GDL"
+                        ],
+                        timeline: "Minimum 27 months if full GDL is required — visit SGI first"
+                    )
+                } else {
+                    return LicenseRecommendation(
+                        headline: "GDL Program Required",
+                        licenseClass: "Class 7 Learner → Class 5 Full",
+                        icon: "globe.americas.fill",
+                        accentColor: .blue,
+                        summary: "Saskatchewan does not have a reciprocal licence exchange agreement with your home country. You will need to enter the GDL program and earn your licence from scratch.",
+                        steps: [
+                            "Pass the knowledge test and signs test at an SGI motor licence issuer",
+                            "Hold your Class 7 Learner licence for at least 9 months",
+                            "Pass the Class 5 road test (Novice 1)",
+                            "Drive incident-free for 6 months (Novice 1), then 12 months (Novice 2) for full Class 5"
+                        ],
+                        restrictions: [
+                            "Your foreign driving experience does not exempt you from GDL stages",
+                            "Zero blood alcohol and drug content throughout GDL",
+                            "Supervising driver required at all times during Class 7 stage"
+                        ],
+                        timeline: "Minimum 27 months from learner to full Class 5"
+                    )
+                }
             }
 
+            // Reciprocal country — check residency window
             if residency == "under90" {
                 return LicenseRecommendation(
                     headline: "You're in the 90-Day Grace Period",
                     licenseClass: "Transfer When Ready",
                     icon: "clock.badge.checkmark.fill",
                     accentColor: .teal,
-                    summary: "As a new Saskatchewan resident, you may drive using your foreign licence for up to 90 days. Use this time to gather your documents and prepare for the transfer.",
+                    summary: "As a new Saskatchewan resident, you may drive on your foreign licence for up to 90 days. Use this time to gather your documents and prepare for the transfer.",
                     steps: [
                         "Continue driving on your current foreign licence for up to 90 days from the date you established residency",
-                        "Gather required documents: current licence, identity proof, proof of SK residency, and a recent driver's abstract from your home country",
+                        "Gather required documents: current licence, proof of identity, proof of SK residency, and a recent driver's abstract from your home country",
                         "Visit an SGI motor licence issuer before the 90 days expire",
-                        "Pass a vision test (and knowledge test if required)",
+                        "Pass a vision test (knowledge test may also be required)",
                         "Receive your Saskatchewan Class 5 licence"
                     ],
                     restrictions: [
@@ -610,16 +660,16 @@ struct OnboardingView: View {
                     licenseClass: "Reciprocal Licence Exchange",
                     icon: "arrow.left.arrow.right.circle.fill",
                     accentColor: .green,
-                    summary: "Your home country has a reciprocal agreement with Saskatchewan. You can exchange your licence without a road test, but you need to act now — your 90-day grace period has passed.",
+                    summary: "Your home country has a reciprocal agreement with Saskatchewan. You can exchange your licence without a road test — but your 90-day grace period has passed, so you need to act immediately.",
                     steps: [
-                        "Visit an SGI motor licence issuer as soon as possible — you are past the 90-day transfer window",
-                        "Bring your current foreign licence, proof of identity, Saskatchewan residency proof, and a recent driver's abstract",
+                        "Visit an SGI motor licence issuer as soon as possible",
+                        "Bring your current foreign licence, proof of identity, SK residency proof, and a recent driver's abstract",
                         "Pass a vision test",
-                        "Expired foreign licence? Bring it anyway — SGI may accept licences expired within the last 5 years for reciprocal exchanges",
+                        "Expired foreign licence? SGI may accept licences expired within the last 5 years for reciprocal exchanges",
                         "Receive your Saskatchewan Class 5 licence"
                     ],
                     restrictions: [
-                        "You may be driving without a valid licence if your 90-day window has passed — visit SGI immediately",
+                        "You may be driving without a valid licence — visit SGI immediately",
                         "Driving without a valid licence carries significant fines in Saskatchewan"
                     ],
                     timeline: "Visit SGI as soon as possible"
@@ -634,17 +684,17 @@ struct OnboardingView: View {
                     licenseClass: "Class 6 Learner Endorsement",
                     icon: "figure.outdoor.cycle",
                     accentColor: .purple,
-                    summary: "To add a motorcycle endorsement to your Saskatchewan licence you need a valid Class 5. If you're not in the GDL program anymore, you can start the Class 6 process now.",
+                    summary: "To add a motorcycle endorsement you need a valid, fully graduated Class 5. If you're past the GDL novice stages, you can start the Class 6 process now.",
                     steps: [
                         "Confirm your Class 5 is fully graduated (not a GDL novice stage)",
-                        "Pass the motorcycle knowledge test and signs test at an SGI motor licence issuer",
+                        "Pass the motorcycle knowledge test and signs test",
                         "Complete an SGI-approved motorcycle training course, or pass the basic ability road test",
                         "Hold your Class 6 Learner endorsement for 24 months",
                         "Pass the motorcycle road test for full Class 6"
                     ],
                     restrictions: [
                         "Class 6 Learner: no passengers allowed",
-                        "Zero blood alcohol and drug content while riding on learner endorsement",
+                        "Zero blood alcohol and drug content while on learner endorsement",
                         "Parental consent required if under 18"
                     ],
                     timeline: "24 months on learner endorsement before road test"
@@ -657,7 +707,7 @@ struct OnboardingView: View {
                     accentColor: .indigo,
                     summary: "Commercial classes let you drive larger vehicles professionally. You must be 18+, hold a full (non-GDL) Class 5, and pass class-specific knowledge and road tests.",
                     steps: [
-                        "Confirm you hold a full Class 5 (not a GDL novice stage) and are at least 18",
+                        "Confirm you hold a full Class 5 and are at least 18",
                         "Choose your class: Class 4 (small buses/taxis), Class 3 (multi-axle trucks), Class 2 (large buses), Class 1 (semi-trailers)",
                         "Class 1 requires mandatory entry-level training: 47 hours classroom, 17.5 hours yard, 57 hours on-road",
                         "Pass the knowledge test for your chosen class",
@@ -686,72 +736,92 @@ struct OnboardingView: View {
         }
     }
 
+    // Converts the experience answer key into a readable string for use in result summaries
+    private func experienceLabel(_ value: String) -> String {
+        switch value {
+        case "under2":  return "under 2 years"
+        case "2to5":    return "2–5 years"
+        case "5to10":   return "5–10 years"
+        case "over10":  return "over 10 years"
+        default:        return "several years"
+        }
+    }
+
     // MARK: - Question option data
-    //
-    // Each screen's options are defined as arrays of OptionItems.
-    // Separating data from layout means you can change a question's options
-    // without touching any view code — the same pattern as keeping your
-    // React component generic and passing props from outside.
 
     private var situationOptions: [OptionItem] { [
-        OptionItem("I've never had a driver's licence", icon: "sparkles", detail: "First time going through the licensing process", value: "new", next: .age),
-        OptionItem("Moving from another Canadian province", icon: "flag.fill", detail: "I have a valid or recently expired provincial licence", value: "canadian", next: .canadianValid),
-        OptionItem("Moving from another country", icon: "globe.americas.fill", detail: "I hold a foreign driver's licence", value: "international", next: .intlOrigin),
-        OptionItem("Upgrading my Saskatchewan licence", icon: "arrow.up.circle.fill", detail: "Adding motorcycle or commercial class", value: "upgrade", next: .upgradeType),
+        OptionItem("I've never had a driver's licence",       icon: "sparkles",                  detail: "First time going through the licensing process",           value: "new"),
+        OptionItem("Moving from another Canadian province",   icon: "flag.fill",                  detail: "I have a valid or recently expired provincial licence",     value: "canadian"),
+        OptionItem("Moving from another country",             icon: "globe.americas.fill",         detail: "I hold a foreign driver's licence",                        value: "international"),
+        OptionItem("Upgrading my Saskatchewan licence",       icon: "arrow.up.circle.fill",        detail: "Adding motorcycle or commercial class",                    value: "upgrade"),
     ] }
 
     private var ageOptions: [OptionItem] { [
-        OptionItem("Under 16", icon: "figure.child", detail: "Not yet eligible for the standard GDL program", value: "under16", next: .result),
-        OptionItem("16 or 17", icon: "person.fill", detail: "Old enough to enter the GDL program", value: "16-17", next: .vehicleType),
-        OptionItem("18 or older", icon: "person.fill.checkmark", detail: "Eligible for all licence classes after GDL", value: "18+", next: .vehicleType),
+        OptionItem("Under 16",    icon: "figure.child",          detail: "Not yet eligible for the standard GDL program",  value: "under16"),
+        OptionItem("16 or 17",    icon: "person.fill",           detail: "Old enough to enter the GDL program",            value: "16-17"),
+        OptionItem("18 or older", icon: "person.fill.checkmark", detail: "Eligible for all licence classes after GDL",     value: "18+"),
     ] }
 
     private var vehicleOptions: [OptionItem] { [
-        OptionItem("Car or light truck", icon: "car.fill", detail: "The standard path — Class 5", value: "car", next: .result),
-        OptionItem("Motorcycle", icon: "figure.outdoor.cycle", detail: "Class 6 endorsement added to Class 5", value: "motorcycle", next: .result),
-        OptionItem("Commercial vehicle or bus", icon: "truck.box.fill", detail: "Class 1, 2, 3, or 4 — requires Class 5 first", value: "commercial", next: .result),
+        OptionItem("Car or light truck",         icon: "car.fill",        detail: "The standard path — Class 5",                      value: "car"),
+        OptionItem("Motorcycle",                 icon: "figure.outdoor.cycle", detail: "Class 6 endorsement added to Class 5",        value: "motorcycle"),
+        OptionItem("Commercial vehicle or bus",  icon: "truck.box.fill",  detail: "Class 1, 2, 3, or 4 — requires Class 5 first",     value: "commercial"),
     ] }
 
     private var canadianValidOptions: [OptionItem] { [
-        OptionItem("Yes, it's valid", icon: "checkmark.seal.fill", detail: "Road test may be waived", value: "valid", next: .result),
-        OptionItem("No, it's expired", icon: "clock.badge.xmark", detail: "Additional testing may be required", value: "expired", next: .result),
+        OptionItem("Yes, it's valid",  icon: "checkmark.seal.fill",  detail: "Road test may be waived",                  value: "valid"),
+        OptionItem("No, it's expired", icon: "clock.badge.xmark",    detail: "Additional testing may be required",       value: "expired"),
     ] }
 
     private var intlOriginOptions: [OptionItem] { [
-        OptionItem("United States", icon: "building.columns.fill", detail: "Direct exchange available", value: "reciprocal", next: .skResidency),
-        OptionItem("UK, EU, Australia, Japan, or similar", icon: "globe", detail: "Countries with SGI reciprocal agreements", value: "reciprocal", next: .skResidency),
-        OptionItem("Another country", icon: "questionmark.circle", detail: "No reciprocal agreement — GDL required", value: "other", next: .result),
+        OptionItem("United States",                        icon: "building.columns.fill", detail: "Direct exchange available",                        value: "reciprocal"),
+        OptionItem("UK, EU, Australia, Japan, or similar", icon: "globe",                 detail: "Countries with SGI reciprocal agreements",          value: "reciprocal"),
+        OptionItem("Another country",                      icon: "questionmark.circle",   detail: "No reciprocal agreement with Saskatchewan",         value: "other"),
+    ] }
+
+    private var drivingExperienceOptions: [OptionItem] { [
+        OptionItem("Less than 2 years", icon: "car.rear.road.lane",     detail: "Just getting started",                     value: "under2"),
+        OptionItem("2–5 years",         icon: "car.fill",               detail: "Some solid experience behind the wheel",   value: "2to5"),
+        OptionItem("5–10 years",        icon: "car.fill",               detail: "Experienced driver",                       value: "5to10"),
+        OptionItem("More than 10 years",icon: "trophy.fill",            detail: "Veteran driver",                           value: "over10"),
     ] }
 
     private var residencyOptions: [OptionItem] { [
-        OptionItem("Less than 90 days", icon: "calendar", detail: "Still within the grace period", value: "under90", next: .result),
-        OptionItem("More than 90 days", icon: "calendar.badge.exclamationmark", detail: "Grace period may have expired", value: "over90", next: .result),
+        OptionItem("Less than 90 days",  icon: "calendar",                       detail: "Still within the grace period",         value: "under90"),
+        OptionItem("More than 90 days",  icon: "calendar.badge.exclamationmark", detail: "Grace period may have expired",         value: "over90"),
     ] }
 
     private var upgradeOptions: [OptionItem] { [
-        OptionItem("Motorcycle (Class 6)", icon: "figure.outdoor.cycle", detail: "Add a motorcycle endorsement to your Class 5", value: "motorcycle", next: .result),
-        OptionItem("Commercial vehicle (Class 1–4)", icon: "truck.box.fill", detail: "Trucks, buses, taxis — must be 18+", value: "commercial", next: .result),
+        OptionItem("Motorcycle (Class 6)",          icon: "figure.outdoor.cycle", detail: "Add a motorcycle endorsement to your Class 5",       value: "motorcycle"),
+        OptionItem("Commercial vehicle (Class 1–4)",icon: "truck.box.fill",       detail: "Trucks, buses, taxis — must be 18+",                  value: "commercial"),
     ] }
+}
+
+// MARK: - Step answer key
+
+private extension OnboardingStep {
+    var key: String { String(describing: self) }
 }
 
 // MARK: - OptionItem model
 //
 // A small value type that carries everything one answer card needs.
-// Identifiable lets ForEach use it without an explicit `id:` parameter.
+// Note there is no `next` property — routing is handled centrally by
+// the `nextStep(from:answer:answers:)` function, which can factor in
+// *multiple* prior answers when deciding where to go. This is cleaner
+// than each option carrying its own hardcoded destination.
 struct OptionItem: Identifiable {
     let id = UUID()
     let label: String
     let icon: String
     let detail: String?
     let value: String
-    let next: OnboardingStep
 
-    init(_ label: String, icon: String, detail: String? = nil, value: String, next: OnboardingStep) {
+    init(_ label: String, icon: String, detail: String? = nil, value: String) {
         self.label  = label
         self.icon   = icon
         self.detail = detail
         self.value  = value
-        self.next   = next
     }
 }
 
