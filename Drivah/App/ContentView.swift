@@ -9,9 +9,13 @@ import SwiftUI
 // App component in React. Its only job is to render the tab bar.
 struct ContentView: View {
 
-    // @State is the simplest form of local state in SwiftUI — equivalent to useState.
-    // It's owned by this view and triggers a re-render when it changes.
-    // We store which tab is selected so we can control it programmatically if needed.
+    // @AppStorage is a property wrapper that reads/writes UserDefaults automatically.
+    // It's like @State but persistent across app launches — equivalent to
+    // reading from localStorage on every render and writing on every change.
+    // When `hasCompletedOnboarding` flips to true inside OnboardingView,
+    // this view re-renders and the .fullScreenCover dismisses itself.
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
+
     @State private var selectedTab: Tab = .home
 
     var body: some View {
@@ -20,6 +24,10 @@ struct ContentView: View {
         // A binding (the $ prefix) is a two-way connection to state — like a controlled
         // input in React where value={x} onChange={setX} are combined into one prop.
         TabView(selection: $selectedTab) {
+            // .fullScreenCover presents a modal that covers the entire screen.
+            // The `isPresented` binding means it shows when the bool is true
+            // and dismisses automatically when OnboardingView sets it to false.
+            // We attach it to the TabView so it sits above all tabs cleanly.
             HomeView()
                 .tabItem {
                     Label("Home", systemImage: "house.fill")
@@ -49,6 +57,12 @@ struct ContentView: View {
                     Label("Progress", systemImage: "chart.bar.fill")
                 }
                 .tag(Tab.progress)
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { !hasCompletedOnboarding },
+            set: { hasCompletedOnboarding = !$0 }
+        )) {
+            OnboardingView()
         }
     }
 }
